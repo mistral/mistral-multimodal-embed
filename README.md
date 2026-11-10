@@ -14,18 +14,18 @@
 
 ## Setup
 
-Python **3.13**. Install the package and its dependencies:
+This repo uses [uv](https://docs.astral.sh/uv/). Python **3.13**.
 
 ```bash
-pip install -e .
-# or, with uv:
-uv pip install -e .
+uv sync --extra cpu     # CPU-only torch
+uv sync --extra cu130   # CUDA 13.0 torch
+uv sync --extra cpu --extra dev   # + dev tooling
 ```
 
-For GPU acceleration install the torch build matching your platform, e.g.:
+The torch accelerator is selected via the `cpu` / `cu130` extras (see `[tool.uv.sources]` in `pyproject.toml`); for other accelerators and platform combinations, follow the [official uv PyTorch guide](https://docs.astral.sh/uv/guides/integration/pytorch/). Run everything through `uv run`, e.g.:
 
 ```bash
-pip install torch --index-url https://download.pytorch.org/whl/cu124
+uv run python gradio_demo/app.py
 ```
 
 ## Quickstart

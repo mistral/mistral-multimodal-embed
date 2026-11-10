@@ -13,8 +13,8 @@ Two-tab demo of Contrastral:
 ## Run locally
 
 ```bash
-pip install -e .          # repo root — installs gradio and the rest
-python gradio_demo/app.py # open http://localhost:7860
+uv sync --extra cpu      # or --extra cu130 for CUDA (repo root)
+uv run python gradio_demo/app.py   # open http://localhost:7860
 ```
 
 The model source is the `CONTRASTRAL_MODEL` env var: an HF model id

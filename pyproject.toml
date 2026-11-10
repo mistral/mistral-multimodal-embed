@@ -6,7 +6,6 @@ readme = "README.md"
 requires-python = ">=3.13"
 license = { text = "TODO" }
 dependencies = [
-    "torch>=2.6",
     "transformers>=4.57",
     "numpy>=2.1",
     "pillow>=11.0",
@@ -16,11 +15,33 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+cpu = ["torch>=2.11"]
+cu130 = ["torch>=2.11"]
 dev = ["pytest>=8.0", "ruff>=0.7"]
 
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+# torch accelerator is chosen by extra: `uv sync --extra cpu` or `uv sync --extra cu130`
+# (see https://docs.astral.sh/uv/guides/integration/pytorch/)
+[tool.uv]
+package = false
+conflicts = [
+    [
+        { extra = "cpu" },
+        { extra = "cu130" },
+    ],
+]
 
-[tool.hatch.build.targets.wheel]
-packages = ["gradio_demo", "notebook"]
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu130", extra = "cu130" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
