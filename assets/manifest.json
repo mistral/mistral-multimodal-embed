@@ -1,0 +1,71 @@
+{
+  "queries": [
+    "a person cooking in a kitchen",
+    "a dog running on a beach",
+    "a time-lapse of clouds moving over mountains"
+  ],
+  "videos": [
+    {
+      "file": "videos/demo_video_0.mp4",
+      "query": "a person cooking in a kitchen",
+      "score": 0.253,
+      "origin": "kinetics_700"
+    },
+    {
+      "file": "videos/demo_video_1.mp4",
+      "query": "a dog running on a beach",
+      "score": 0.268,
+      "origin": "msvd"
+    },
+    {
+      "file": "videos/demo_video_2.mp4",
+      "query": "a time-lapse of clouds moving over mountains",
+      "score": 0.27,
+      "origin": "openvid_1m"
+    }
+  ],
+  "images": [
+    {
+      "file": "images/demo_image_0.jpg",
+      "query": "a person cooking in a kitchen",
+      "score": 0.27,
+      "origin": "kinetics_400"
+    },
+    {
+      "file": "images/demo_image_1.jpg",
+      "query": "a dog running on a beach",
+      "score": 0.234,
+      "origin": "openvid_1m"
+    },
+    {
+      "file": "images/demo_image_2.jpg",
+      "query": "a time-lapse of clouds moving over mountains",
+      "score": 0.266,
+      "origin": "openvid_1m"
+    },
+    {
+      "file": "images/demo_image_3.jpg",
+      "query": "a person playing a musical instrument",
+      "score": 0.258,
+      "origin": "kinetics_400"
+    },
+    {
+      "file": "images/demo_image_4.jpg",
+      "query": "a city skyline at night",
+      "score": 0.285,
+      "origin": "didemo_train"
+    },
+    {
+      "file": "images/demo_image_5.jpg",
+      "query": "a cat sitting on a sofa",
+      "score": 0.244,
+      "origin": "vript_multilingual"
+    },
+    {
+      "file": "images/demo_image_6.jpg",
+      "query": "people dancing at a party",
+      "score": 0.296,
+      "origin": "kinetics_700"
+    }
+  ]
+}

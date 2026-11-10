@@ -1,0 +1,77 @@
+# Contrastral
+
+**One embedding space for text, images and videos** — a contrastive dual encoder that maps all three modalities into a shared, L2-normalized 1024-d space, so a dot product between any two embeddings is their cosine similarity. Use it for text↔video/image retrieval, zero-shot video and image classification, and similarity search.
+
+<p align="center">
+  <img src="assets/pull_figure.png" alt="Contrastral pull figure" width="800">
+</p>
+
+## Links
+
+- 📝 **Blog post**: [TODO — coming soon]()
+- 🤗 **Code & weights on Hugging Face**: [mistralai/Contrastral-1.5](https://huggingface.co/mistralai/Contrastral-1.5)
+- 📄 **Paper (arXiv)**: [TODO — arXiv link coming soon]()
+
+## Setup
+
+Python **3.13**. Install the package and its dependencies:
+
+```bash
+pip install -e .
+# or, with uv:
+uv pip install -e .
+```
+
+For GPU acceleration install the torch build matching your platform, e.g.:
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cu124
+```
+
+## Quickstart
+
+The checkpoint is a self-contained HuggingFace package: model code ships alongside the weights and loads with `trust_remote_code=True`.
+
+```python
+import torch
+from PIL import Image
+from transformers import AutoImageProcessor, AutoModel, AutoTokenizer
+
+model_id = "mistralai/Contrastral-1.5"  # or a local path to the HF package
+device, dtype = "cuda", torch.bfloat16  # on CPU: "cpu", torch.float32
+
+model = AutoModel.from_pretrained(model_id, trust_remote_code=True, dtype=dtype).eval().to(device)
+tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
+processor = AutoImageProcessor.from_pretrained(model_id, trust_remote_code=True)
+
+# --- text ---
+tok = tokenizer(["a person cooking in a kitchen", "a dog running on a beach"],
+                padding=True, return_tensors="pt")
+with torch.inference_mode():
+    text_features = model.get_text_features(tok.input_ids.to(device), tok.attention_mask.to(device))
+
+# --- images ---
+images = [Image.open("assets/images/demo_image_0.jpg").convert("RGB"),
+          Image.open("assets/images/demo_image_1.jpg").convert("RGB")]
+pixel_values = [p.to(device=device, dtype=dtype) for p in processor(images)["pixel_values"]]
+with torch.inference_mode():
+    image_features = model.get_image_features(pixel_values)
+
+# both are 1024-d, L2-normalized: a dot product is a cosine similarity
+print(image_features @ text_features.T)  # (2, 2): images x texts
+```
+
+All returned features are L2-normalized float32, so a dot product is a cosine similarity. For zero-shot classification, render each class with several prompt templates ("a photo of a {}", "a drawing of a {}", …), average the **unnormalized** text embeddings per class, then L2-normalize once — see the demo notebook.
+
+## Demos
+
+- **Gradio app** (`gradio_demo/`): text → image/video retrieval and zero-shot image classification with CLIP-style prompt ensembling, pre-loaded with the assets in `assets/`.
+- **Notebook** (`notebook/contrastral_demo.ipynb`): a walkthrough for Colab or your own infra — embed a folder of images, videos and captions, then run retrieval and classification.
+
+## Assets
+
+`assets/` holds the demo media: 7 images and 3 videos (≤10s) used by the demos, plus `manifest.json` mapping each to its retrieval query and score.
+
+## License
+
+TODO — pick before release.
