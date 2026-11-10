@@ -75,3 +75,13 @@ All returned features are L2-normalized float32, so a dot product is a cosine si
 ## License
 
 TODO — pick before release.
+
+## Repository policy
+
+- **Goal** — this repository accompanies the Contrastral model release: inference examples, demos (gradio app, notebook), and assets. It is the public surface for trying the model, not a framework.
+- **Contributions** — issues are welcome. Small PRs (docs, examples, bug fixes) are accepted and reviewed by the maintainers; model weights and training code are not part of this repository.
+- **Maintenance level** — best-effort by the Contrastral team. Security issues and CVE-relevant bugs are prioritized; there is no SLA on feature work or model changes.
+- **Abandonment** — if the repo becomes unmaintained, it will be archived per Mistral's open-source policy (unfixed CVEs older than a month trigger archival).
+
+> Status: this release is pending validation through Mistral's [Open-Source Release Process (RFC-611)](https://app.notion.com/p/mistralai/Open-Source-Release-Process-at-Mistral-3c76ba59a7fe8145b929c651f1b5ad53). Do not announce publicly before the RFC is validated and the license is set.
+
