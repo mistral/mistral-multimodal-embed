@@ -1,0 +1,66 @@
+[project]
+name = "Clipstral"
+version = "0.1.0"
+description = "Clipstral: one embedding space for text, images and videos"
+readme = "README.md"
+requires-python = ">=3.13"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "torch>=2.11",
+    "torchvision>=0.26",
+    "transformers>=4.57",
+    "numpy>=2.1",
+    "pandas>=2.2",
+    "pillow>=13.0",
+    "opencv-python-headless>=4.10",
+    "gradio>=6.32",
+    "jupyter>=1.1",
+    "mediapy>=1.2",
+    "lovely-tensors>=0.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.7"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+# https://docs.astral.sh/uv/guides/integration/pytorch/#configuring-accelerators-with-environment-markers
+torch = [
+    { index = "pytorch-cpu", marker = "sys_platform != 'linux'" },
+    { index = "pytorch-cu130", marker = "sys_platform == 'linux'" },
+]
+torchvision = [
+    { index = "pytorch-cpu", marker = "sys_platform != 'linux'" },
+    { index = "pytorch-cu130", marker = "sys_platform == 'linux'" },
+]
+
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+default = true
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+fix = true
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"*.ipynb" = [
+    "E402", # Module level import not at top of file
+    "F401", # Imported but unused
+]

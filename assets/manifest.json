@@ -1,0 +1,208 @@
+{
+  "queries": [
+    "a water ride",
+    "exotic animal",
+    "famous statue",
+    "sunny beach"
+  ],
+  "images": [
+    {
+      "file": "images/image_00.jpg",
+      "description": "The Moulin Rouge windmill sign in Paris on a sunny day"
+    },
+    {
+      "file": "images/image_01.jpg",
+      "description": "The west facade of Notre-Dame de Paris lit up at night"
+    },
+    {
+      "file": "images/image_02.jpg",
+      "description": "A white sifaka lemur with a baby on a tree trunk"
+    },
+    {
+      "file": "images/image_03.jpg",
+      "description": "An abandoned graffiti-covered bobsled track in a pine forest"
+    },
+    {
+      "file": "images/image_04.jpg",
+      "description": "A baked bread loaf in a home oven next to rising dough"
+    },
+    {
+      "file": "images/image_05.jpg",
+      "description": "Stockholm City Hall tower across the water on a sunny day"
+    },
+    {
+      "file": "images/image_06.jpg",
+      "description": "A rusted plane wreck overgrown in jungle"
+    },
+    {
+      "file": "images/image_07.jpg",
+      "description": "Blue fishing boats moored in a harbor at sunset"
+    },
+    {
+      "file": "images/image_08.jpg",
+      "description": "The Eiffel Tower seen through green leaves from below"
+    },
+    {
+      "file": "images/image_09.jpg",
+      "description": "A Bologna street leading to the Two Towers, with a bus and scooters"
+    },
+    {
+      "file": "images/image_10.jpg",
+      "description": "The Fountain of Neptune in a medieval Italian piazza"
+    },
+    {
+      "file": "images/image_11.jpg",
+      "description": "The Statue of Liberty seen from below against a blue sky"
+    },
+    {
+      "file": "images/image_12.jpg",
+      "description": "Sharp grey limestone tsingy rock formations with green trees"
+    },
+    {
+      "file": "images/image_13.jpg",
+      "description": "A chameleon on a branch in front of giant baobab trees"
+    },
+    {
+      "file": "images/image_14.jpg",
+      "description": "A snowy canal at night with an iron footbridge and frozen water"
+    },
+    {
+      "file": "images/image_15.jpg",
+      "description": "A toco toucan with a big orange beak perched on a log"
+    },
+    {
+      "file": "images/image_16.jpg",
+      "description": "A view from a rocky ledge over a deep green canyon"
+    },
+    {
+      "file": "images/image_17.jpg",
+      "description": "Yurts and a small farmstead in a mountain valley with a winding river"
+    },
+    {
+      "file": "images/image_18.jpg",
+      "description": "A nomadic yurt on a grassy plain with snowy mountains and a lake"
+    },
+    {
+      "file": "images/image_19.jpg",
+      "description": "White sand dunes with a turquoise lagoon under a blue sky"
+    },
+    {
+      "file": "images/image_20.jpg",
+      "description": "A turquoise lagoon between white sand dunes under stormy clouds"
+    },
+    {
+      "file": "images/image_21.jpg",
+      "description": "A rocky cove with clear turquoise water and moored boats"
+    },
+    {
+      "file": "images/image_22.jpg",
+      "description": "A plate of fresh oysters with lemon on a pebble beach"
+    },
+    {
+      "file": "images/image_23.jpg",
+      "description": "Ancient moss-covered stone terraces climbing a jungle hillside"
+    },
+    {
+      "file": "images/image_24.jpg",
+      "description": "Tall wax palm trees rising above a misty green valley"
+    },
+    {
+      "file": "images/image_25.jpg",
+      "description": "A giant panda sitting among bamboo at golden hour"
+    },
+    {
+      "file": "images/image_26.jpg",
+      "description": "An aerial view of the Manhattan skyline with the Chrysler Building and the East River"
+    }
+  ],
+  "videos": [
+    {
+      "file": "videos/video_00.mp4",
+      "description": "A log flume ride splashing into the water at an amusement park",
+      "duration": 6.0
+    },
+    {
+      "file": "videos/video_01.mp4",
+      "description": "Fireworks bursting at night over a waterfront promenade",
+      "duration": 6.1
+    },
+    {
+      "file": "videos/video_02.mp4",
+      "description": "The Marianne statue at Place de la République in Paris on a sunny day",
+      "duration": 3.4
+    },
+    {
+      "file": "videos/video_03.mp4",
+      "description": "A small plane flying over green tropical mountains and clouds",
+      "duration": 17.0
+    },
+    {
+      "file": "videos/video_04.mp4",
+      "description": "Flamingos and macaws in an indoor tropical garden",
+      "duration": 7.2
+    },
+    {
+      "file": "videos/video_05.mp4",
+      "description": "Canada geese around a water fountain at a waterfront park at golden hour",
+      "duration": 9.0
+    },
+    {
+      "file": "videos/video_06.mp4",
+      "description": "A giant panda lying on its back in a grassy enclosure",
+      "duration": 13.9
+    },
+    {
+      "file": "videos/video_07.mp4",
+      "description": "A herd of horses and foals moving across a grassy hillside under a cloudy sky",
+      "duration": 7.9
+    },
+    {
+      "file": "videos/video_08.mp4",
+      "description": "A ring-tailed lemur eating on a red sand path",
+      "duration": 12.8
+    },
+    {
+      "file": "videos/video_09.mp4",
+      "description": "A giant tortoise walking on a volcanic rock path",
+      "duration": 8.8
+    },
+    {
+      "file": "videos/video_10.mp4",
+      "description": "A sea lion sitting on a wooden bench in the forest",
+      "duration": 11.3
+    },
+    {
+      "file": "videos/video_11.mp4",
+      "description": "A shark swimming over a sandy seabed seen from above while snorkeling",
+      "duration": 12.9
+    },
+    {
+      "file": "videos/video_12.mp4",
+      "description": "Mountain gorillas resting and playing in dense jungle vegetation",
+      "duration": 11.0
+    },
+    {
+      "file": "videos/video_13.mp4",
+      "description": "A mother gorilla carrying a baby through misty bamboo forest",
+      "duration": 16.9
+    },
+    {
+      "file": "videos/video_14.mp4",
+      "description": "A silverback gorilla walking beside a rocky stream in the rainforest",
+      "duration": 7.2
+    }
+  ],
+  "classification_examples": {
+    "images": [
+      "images/image_00.jpg",
+      "images/image_01.jpg",
+      "images/image_05.jpg",
+      "images/image_08.jpg",
+      "images/image_09.jpg",
+      "images/image_10.jpg",
+      "images/image_11.jpg",
+      "images/image_14.jpg",
+      "images/image_26.jpg"
+    ]
+  }
+}

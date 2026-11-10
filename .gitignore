@@ -1,0 +1,36 @@
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.uv/
+
+# notebooks
+.ipynb_checkpoints/
+
+# tooling caches
+.pytest_cache/
+.ruff_cache/
+.gradio/
+.env
+gradio_cached_examples/
+
+# model weights & data artifacts (download or generate, don't commit)
+*.safetensors
+*.bin
+*.onnx
+data/
+hf_cache/
+
+# editors / os
+.idea/
+.vscode/
+.DS_Store
+
+# logs
+*.log
+nohup.out
+
