@@ -18,7 +18,7 @@ uv run python gradio_demo/app.py   # open http://localhost:7860
 ```
 
 The model source is the `CONTRASTRAL_MODEL` env var: an HF model id
-(default `mistralai/Contrastral-1.5`) or a local path to the self-contained
+(default `mistralai/Contrastral`) or a local path to the self-contained
 HF package. On HF Spaces, set it as a Space secret (plus `HF_TOKEN` if the
 model repo is gated). A single small GPU (L4) is plenty; CPU works too
 (fp32, slower). Videos decode with OpenCV, so no ffmpeg/torchcodec version

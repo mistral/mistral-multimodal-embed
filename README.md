@@ -9,7 +9,7 @@
 ## Links
 
 - 📝 **Blog post**: [TODO — coming soon]()
-- 🤗 **Code & weights on Hugging Face**: [mistralai/Contrastral-1.5](https://huggingface.co/mistralai/Contrastral-1.5)
+- 🤗 **Code & weights on Hugging Face**: [mistralai/Contrastral](https://huggingface.co/mistralai/Contrastral)
 - 📄 **Paper (arXiv)**: [TODO — arXiv link coming soon]()
 
 ## Setup
@@ -37,7 +37,7 @@ import torch
 from PIL import Image
 from transformers import AutoImageProcessor, AutoModel, AutoTokenizer
 
-model_id = "mistralai/Contrastral-1.5"  # or a local path to the HF package
+model_id = "mistralai/Contrastral"  # or a local path to the HF package
 device, dtype = "cuda", torch.bfloat16  # on CPU: "cpu", torch.float32
 
 model = AutoModel.from_pretrained(model_id, trust_remote_code=True, dtype=dtype).eval().to(device)

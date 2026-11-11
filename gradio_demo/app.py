@@ -1,4 +1,4 @@
-"""Contrastral-1.5 gradio demo — text→image/video retrieval + image classification.
+"""Contrastral gradio demo — text→image/video retrieval + image classification.
 
 Two tabs:
   1. Retrieval: text queries against 7 pre-loaded images and 3 pre-loaded
@@ -8,7 +8,7 @@ Two tabs:
      per class, L2-normalize once).
 
 Model source: CONTRASTRAL_MODEL env var — an HF model id
-(default "mistralai/Contrastral-1.5") or a local path to the self-contained
+(default "mistralai/Contrastral") or a local path to the self-contained
 HF package.
 
 Run locally:  python3 app.py   (then open http://localhost:7860)
@@ -27,7 +27,7 @@ from prompts import CLASSIFICATION_CATEGORIES, TEMPLATES
 from transformers import AutoImageProcessor, AutoModel, AutoTokenizer
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
-MODEL_PATH = os.environ.get("CONTRASTRAL_MODEL", "mistralai/Contrastral-1.5")
+MODEL_PATH = os.environ.get("CONTRASTRAL_MODEL", "mistralai/Contrastral")
 
 NUM_FRAMES = 16
 VIDEO_SIZE = 224
@@ -186,9 +186,9 @@ def classify(image: str) -> dict[str, float]:
 
 
 def build_ui() -> gr.Blocks:
-    with gr.Blocks(title="Contrastral-1.5 demo") as demo:
+    with gr.Blocks(title="Contrastral demo") as demo:
         gr.Markdown(
-            "# Contrastral-1.5 — one embedding space for text, images and videos\n"
+            "# Contrastral — one embedding space for text, images and videos\n"
             "A video–text–image contrastive dual encoder: all inputs map to a shared, "
             "L2-normalized 1024-d space, so a dot product is a cosine similarity."
         )

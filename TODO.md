@@ -1,11 +1,15 @@
 # TODO — before making the repo public
 
+## Naming
+
+- [ ] **Confirm "Contrastral" as the official name** (repo, HF model id, paper, blog post) — all references use "Contrastral" today; align the HF repo id and paper title if the final name differs
+
 ## Content
 
 - [ ] Replace `assets/images/*` and `assets/videos/*` with photos/videos from our personal phone galleries (avoid licensing issues with the current mixtape-derived clips); update `assets/manifest.json` accordingly (queries/scores were computed against the old assets)
 - [ ] Pick the license (proposed: Apache-2.0) and set it in `pyproject.toml` + README (currently `TODO`)
 - [ ] Fill in the README placeholder links: blog post, arXiv
-- [ ] Confirm the Hugging Face model repo (`mistralai/Contrastral-1.5`) is public/gated and the README link + quickstart `model_id` work end-to-end
+- [ ] Confirm the Hugging Face model repo (`mistralai/Contrastral`) is public/gated and the README link + quickstart `model_id` work end-to-end
 
 ## Release process (RFC-611)
 
