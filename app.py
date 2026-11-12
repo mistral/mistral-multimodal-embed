@@ -23,11 +23,12 @@ import gradio as gr
 import numpy as np
 import torch
 from PIL import Image
+from transformers import AutoImageProcessor, AutoModel, AutoTokenizer
+
 # ----------------------------------------------------------------- demo data
 # City classifier: score each image against one prompt per city.
 CITIES = ["Paris", "Stockholm", "New York", "London", "Bologna"]
 CITY_PROMPT = "a photo from {}"
-from transformers import AutoImageProcessor, AutoModel, AutoTokenizer
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 MODEL_PATH = os.environ.get("CONTRASTRAL_MODEL", "mistralai/Contrastral")
@@ -169,8 +170,11 @@ def classify(image: str) -> dict[str, float]:
     e = get_encoder()
     if _CITY_EMBS is None:
         _CITY_EMBS = city_embeddings()
-    img = Image.fromarray(image.astype(np.uint8)).convert("RGB") if isinstance(image, np.ndarray) \
+    img = (
+        Image.fromarray(image.astype(np.uint8)).convert("RGB")
+        if isinstance(image, np.ndarray)
         else Image.open(image).convert("RGB")
+    )
     emb = e.embed_images([img])[0]
     logit_scale = float(e.model.logit_scale.float().exp())
     logits = logit_scale * (_CITY_EMBS @ emb)

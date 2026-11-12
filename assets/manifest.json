@@ -6,43 +6,43 @@
   ],
   "images": [
     {
-      "file": "images/image_0.jpg",
+      "file": "images/image_00.jpg",
       "description": "The Moulin Rouge windmill sign in Paris on a sunny day"
     },
     {
-      "file": "images/image_1.jpg",
+      "file": "images/image_01.jpg",
       "description": "The west facade of Notre-Dame de Paris lit up at night"
     },
     {
-      "file": "images/image_2.jpg",
+      "file": "images/image_02.jpg",
       "description": "A white sifaka lemur with a baby on a tree trunk"
     },
     {
-      "file": "images/image_3.jpg",
+      "file": "images/image_03.jpg",
       "description": "An abandoned graffiti-covered bobsled track in a pine forest"
     },
     {
-      "file": "images/image_4.jpg",
+      "file": "images/image_04.jpg",
       "description": "A baked bread loaf in a home oven next to rising dough"
     },
     {
-      "file": "images/image_5.jpg",
+      "file": "images/image_05.jpg",
       "description": "Stockholm City Hall tower across the water on a sunny day"
     },
     {
-      "file": "images/image_6.jpg",
+      "file": "images/image_06.jpg",
       "description": "A rusted plane wreck overgrown in jungle"
     },
     {
-      "file": "images/image_7.jpg",
+      "file": "images/image_07.jpg",
       "description": "Blue fishing boats moored in a harbor at sunset"
     },
     {
-      "file": "images/image_8.jpg",
+      "file": "images/image_08.jpg",
       "description": "The Eiffel Tower seen through green leaves from below"
     },
     {
-      "file": "images/image_9.jpg",
+      "file": "images/image_09.jpg",
       "description": "A Bologna street leading to the Two Towers, with a bus and scooters"
     },
     {
@@ -108,19 +108,43 @@
     {
       "file": "images/image_25.jpg",
       "description": "A giant panda sitting among bamboo at golden hour"
+    },
+    {
+      "file": "images/image_26.jpg",
+      "description": "An aerial view of the Manhattan skyline with the Chrysler Building and the East River"
     }
   ],
   "videos": [
     {
-      "file": "videos/video_0.mp4",
+      "file": "videos/video_00.mp4",
       "description": "A log flume ride splashing into the water at an amusement park",
       "duration": 6.0
+    },
+    {
+      "file": "videos/video_01.mp4",
+      "description": "Fireworks bursting at night over a waterfront promenade",
+      "duration": 6.1
+    },
+    {
+      "file": "videos/video_02.mp4",
+      "description": "The Marianne statue at Place de la République in Paris on a sunny day",
+      "duration": 3.4
+    },
+    {
+      "file": "videos/video_03.mp4",
+      "description": "A small plane flying over green tropical mountains and clouds",
+      "duration": 17.0
+    },
+    {
+      "file": "videos/video_04.mp4",
+      "description": "Flamingos and macaws in an indoor tropical garden",
+      "duration": 7.2
     }
   ],
   "examples": [
-    "images/image_0.jpg",
-    "images/image_5.jpg",
+    "images/image_00.jpg",
+    "images/image_05.jpg",
     "images/image_11.jpg",
-    "images/image_9.jpg"
+    "images/image_09.jpg"
   ]
 }
