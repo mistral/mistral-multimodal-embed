@@ -3,9 +3,8 @@
 Two tabs:
   1. Retrieval: text queries against 7 pre-loaded images and 3 pre-loaded
      videos (<=10s), ranked by cosine similarity.
-  2. Classification: zero-shot image classification over 10 text categories
-     using CLIP-style prompt ensembling (average unnormalized text embeddings
-     per class, L2-normalize once).
+  2. Classification: zero-shot city classification — every example image and
+     video that portrays one of the cities, scored against "a photo from {}".
 
 Model source: CONTRASTRAL_MODEL env var — a local path to the self-contained
 HF package (default) or an HF model id.
@@ -117,9 +116,9 @@ manifest = json.loads((ASSETS / "manifest.json").read_text())
 PRELOADED_QUERIES = manifest["queries"]
 IMAGE_FILES = [ASSETS / m["file"] for m in manifest["images"]]
 VIDEO_FILES = [ASSETS / m["file"] for m in manifest["videos"]]
-EXAMPLE_IMAGES = [str(ASSETS / f) for f in manifest.get("examples", [])] or [
-    str(ASSETS / m["file"]) for m in manifest["images"][:3]
-]
+_CLS_EXAMPLES = manifest.get("classification_examples", {})
+EXAMPLE_IMAGES = [str(ASSETS / f) for f in _CLS_EXAMPLES.get("images", [])]
+EXAMPLE_VIDEOS = [str(ASSETS / f) for f in _CLS_EXAMPLES.get("videos", [])]
 
 enc: Encoder | None = None
 index: dict | None = None
@@ -150,21 +149,21 @@ def get_index() -> dict:
 # ----------------------------------------------------------------- tab 1: retrieval
 
 
-def retrieve(query: str) -> tuple[list, list]:
+ALL_FILES = IMAGE_FILES + VIDEO_FILES
+
+
+def retrieve(query: str) -> list:
+    """Top-3 matches across images and videos, mixed in one ranked list."""
     t0 = time.perf_counter()
     idx = get_index()
     q = get_encoder().embed_texts([query])[0]
-    img_scores = idx["images"] @ q
-    vid_scores = idx["videos"] @ q
+    scores = np.concatenate([idx["images"] @ q, idx["videos"] @ q])
+    top = np.argsort(-scores)[:3]
     logger.info(
-        "retrieve %r in %.0fms (top image %.3f, top video %.3f)",
-        query, (time.perf_counter() - t0) * 1000, img_scores.max(), vid_scores.max(),
+        "retrieve %r in %.0fms (top: %s %.3f)",
+        query, (time.perf_counter() - t0) * 1000, ALL_FILES[top[0]].name, scores[top[0]],
     )
-    img_rank = np.argsort(-img_scores)
-    vid_rank = np.argsort(-vid_scores)
-    images = [(str(IMAGE_FILES[r]), f"score {img_scores[r]:.3f}") for r in img_rank]
-    videos = [(str(VIDEO_FILES[r]), f"score {vid_scores[r]:.3f}") for r in vid_rank]
-    return images, videos
+    return [(str(ALL_FILES[r]), f"score {scores[r]:.3f}") for r in top]
 
 
 # ----------------------------------------------------------------- tab 2: classification
@@ -178,21 +177,26 @@ def city_embeddings() -> np.ndarray:
 _CITY_EMBS: np.ndarray | None = None
 
 
-def classify(image: str) -> dict[str, float]:
+def classify(image: str | None, video: str | None) -> dict[str, float]:
     global _CITY_EMBS
-    if image is None:
-        gr.Warning("Upload or pick an example image first.")
+    if image is None and video is None:
+        gr.Warning("Upload or pick an example image or video first.")
         return {}
     e = get_encoder()
     if _CITY_EMBS is None:
         _CITY_EMBS = city_embeddings()
-    img = (
-        Image.fromarray(image.astype(np.uint8)).convert("RGB")
-        if isinstance(image, np.ndarray)
-        else Image.open(image).convert("RGB")
-    )
     t0 = time.perf_counter()
-    emb = e.embed_images([img])[0]
+    if video is not None:
+        emb = e.embed_video(Path(video))
+        source = Path(video).name
+    else:
+        img = (
+            Image.fromarray(image.astype(np.uint8)).convert("RGB")
+            if isinstance(image, np.ndarray)
+            else Image.open(image).convert("RGB")
+        )
+        emb = e.embed_images([img])[0]
+        source = Path(image).name
     logit_scale = float(e.model.logit_scale.float().exp())
     logits = logit_scale * (_CITY_EMBS @ emb)
     probs = np.exp(logits - logits.max())
@@ -200,7 +204,7 @@ def classify(image: str) -> dict[str, float]:
     top = int(np.argmax(probs))
     logger.info(
         "classify %s in %.0fms (top: %s %.1f%%)",
-        Path(image).name, (time.perf_counter() - t0) * 1000, CITIES[top], 100 * probs[top],
+        source, (time.perf_counter() - t0) * 1000, CITIES[top], 100 * probs[top],
     )
     return {CITIES[i]: float(probs[i]) for i in np.argsort(-probs)}
 
@@ -223,19 +227,11 @@ def build_ui() -> gr.Blocks:
                 allow_custom_value=True,
             )
             btn = gr.Button("Search", variant="primary")
-            with gr.Row():
-                with gr.Column():
-                    gr.Markdown("### Images")
-                    img_gallery = gr.Gallery(
-                        columns=4, height=320, label="ranked images"
-                    )
-                with gr.Column():
-                    gr.Markdown("### Videos")
-                    vid_gallery = gr.Gallery(
-                        columns=3, height=320, label="ranked videos"
-                    )
-            btn.click(retrieve, inputs=query, outputs=[img_gallery, vid_gallery])
-            query.change(retrieve, inputs=query, outputs=[img_gallery, vid_gallery])
+            results = gr.Gallery(
+                columns=3, height=360, label="top-3 matches (images and videos)"
+            )
+            btn.click(retrieve, inputs=query, outputs=results)
+            query.change(retrieve, inputs=query, outputs=results)
         with gr.Tab("Image classification"):
             gr.Markdown(
                 "Zero-shot **city classification**: the image embedding is scored against one text "
@@ -245,14 +241,16 @@ def build_ui() -> gr.Blocks:
             with gr.Row():
                 with gr.Column():
                     image_in = gr.Image(type="filepath", label="Image")
-                    gr.Examples(EXAMPLE_IMAGES, inputs=image_in, cache_examples=False)
-                    cls_btn = gr.Button("Classify", variant="primary")
+                    if EXAMPLE_IMAGES:
+                        gr.Examples(EXAMPLE_IMAGES, inputs=image_in, cache_examples=False)
                 with gr.Column():
-                    label_out = gr.Label(num_top_classes=len(CITIES), label="City")
-            cls_btn.click(classify, inputs=image_in, outputs=label_out)
-        demo.load(
-            lambda: retrieve(PRELOADED_QUERIES[0]), outputs=[img_gallery, vid_gallery]
-        )
+                    video_in = gr.Video(label="…or a video")
+                    if EXAMPLE_VIDEOS:
+                        gr.Examples(EXAMPLE_VIDEOS, inputs=video_in, cache_examples=False)
+            cls_btn = gr.Button("Classify", variant="primary")
+            label_out = gr.Label(num_top_classes=len(CITIES), label="City")
+            cls_btn.click(classify, inputs=[image_in, video_in], outputs=label_out)
+        demo.load(lambda: retrieve(PRELOADED_QUERIES[0]), outputs=results)
     return demo
 
 
