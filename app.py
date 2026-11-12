@@ -11,7 +11,7 @@ Model source: CONTRASTRAL_MODEL env var — an HF model id
 (default "mistralai/Contrastral") or a local path to the self-contained
 HF package.
 
-Run locally:  python3 app.py   (then open http://localhost:7860)
+Run locally:  uv run python app.py   (then open http://localhost:7860)
 """
 
 import json
@@ -23,10 +23,67 @@ import gradio as gr
 import numpy as np
 import torch
 from PIL import Image
-from prompts import CLASSIFICATION_CATEGORIES, TEMPLATES
+# ----------------------------------------------------------------- demo data
+# CLIP ImageNet-style prompt ensemble (see the model README: average the
+# unnormalized text embeddings per class, then L2-normalize once)
+CLASSIFICATION_CATEGORIES = [
+    "a person cooking",
+    "a dog",
+    "clouds in the sky",
+    "a person dancing",
+    "someone swimming",
+    "a beach",
+    "a city skyline",
+    "a mountain",
+    "a person playing a musical instrument",
+    "a garden with flowers",
+]
+
+TEMPLATES = [
+    "a bad photo of {}",
+    "a photo of many {}",
+    "a sculpture of {}",
+    "a photo of the hard to see {}",
+    "a bright photo of {}",
+    "a photo of {}",
+    "a cropped photo of {}",
+    "a photo of a large {}",
+    "a photo of a small {}",
+    "a drawing of {}",
+    "a photo of the clean {}",
+    "a close-up photo of {}",
+    "a black and white photo of {}",
+    "a plastic {}",
+    "a photo of the cool {}",
+    "a low resolution photo of {}",
+    "a photo of the small {}",
+    "itap of {}",
+    "a photo of the large {}",
+    "a jpeg corrupted photo of {}",
+    "a blurry photo of {}",
+    "a good photo of {}",
+    "a rendition of {}",
+    "a photo of the nice {}",
+    "a photo of a {}",
+    "a photo of a nice {}",
+    "a photo of the weird {}",
+    "a dark photo of {}",
+    "a photo of the {}",
+    "a photo of one {}",
+    "a close-up photo of the {}",
+    "a tattoo of {}",
+    "a photo of a clean {}",
+    "a photo of a dirty {}",
+    "a cropped photo of a {}",
+    "a sticker of {}",
+    "a bright photo of a {}",
+    "a pixelated photo of {}",
+    "a sketch of {}",
+    "a photo of a cool {}",
+]
 from transformers import AutoImageProcessor, AutoModel, AutoTokenizer
 
-ASSETS = Path(__file__).resolve().parent.parent / "assets"
+ASSETS = Path(__file__).resolve().parent / "assets"
 MODEL_PATH = os.environ.get("CONTRASTRAL_MODEL", "mistralai/Contrastral")
 
 NUM_FRAMES = 16

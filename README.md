@@ -25,7 +25,7 @@ uv sync --extra cpu --extra dev   # + dev tooling
 The torch accelerator is selected via the `cpu` / `cu130` extras (see `[tool.uv.sources]` in `pyproject.toml`); for other accelerators and platform combinations, follow the [official uv PyTorch guide](https://docs.astral.sh/uv/guides/integration/pytorch/). Run everything through `uv run`, e.g.:
 
 ```bash
-uv run python gradio_demo/app.py
+uv run python app.py
 ```
 
 ## Quickstart
@@ -65,8 +65,8 @@ All returned features are L2-normalized float32, so a dot product is a cosine si
 
 ## Demos
 
-- **Gradio app** (`gradio_demo/`): text → image/video retrieval and zero-shot image classification with CLIP-style prompt ensembling, pre-loaded with the assets in `assets/`.
-- **Notebook** (`notebook/contrastral_demo.ipynb`): a walkthrough for Colab or your own infra — embed a folder of images, videos and captions, then run retrieval and classification.
+- **Gradio app** (`app.py`): two tabs — text → image/video retrieval and zero-shot image classification with CLIP-style prompt ensembling, pre-loaded with the assets in `assets/`. Run it with `uv run python app.py` (open http://localhost:7860). The model source is the `CONTRASTRAL_MODEL` env var: an HF model id (default `mistralai/Contrastral`) or a local path to the self-contained HF package. To host on HF Spaces: create a Gradio-SDK Space with this repo's files, set `CONTRASTRAL_MODEL` (plus `HF_TOKEN` if the model repo is restricted) as Space secrets; a single small GPU (L4) is plenty, CPU works too at fp32. Videos decode with OpenCV, so no ffmpeg/torchcodec version matching is needed.
+- **Notebook** (`example.ipynb`): a walkthrough for Colab or your own infra — embed a folder of images, videos and captions, then run text→media and video→caption retrieval plus prompt-ensembled classification, with rich displays via [mediapy](https://github.com/google/mediapy) and [lovely-tensors](https://github.com/xl0/lovely-tensors).
 
 ## Assets
 

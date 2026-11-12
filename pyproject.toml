@@ -8,10 +8,13 @@ license = { text = "TODO" }
 dependencies = [
     "transformers>=4.57",
     "numpy>=2.1",
+    "pandas>=2.2",
     "pillow>=11.0",
     "opencv-python-headless>=4.10",
     "gradio>=5.0",
     "jupyter>=1.1",
+    "mediapy>=1.2",
+    "lovely-tensors>=0.1",
 ]
 
 [project.optional-dependencies]
