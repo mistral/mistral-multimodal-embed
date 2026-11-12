@@ -1,8 +1,9 @@
 """Contrastral gradio demo — text→image/video retrieval + image classification.
 
 Two tabs:
-  1. Retrieval: text queries against 7 pre-loaded images and 3 pre-loaded
-     videos (<=10s), ranked by cosine similarity.
+  1. Retrieval: text queries against the pre-loaded images and videos
+     (see assets/manifest.json), showing the top-3 matches — images and
+     videos mixed in one ranked gallery.
   2. Classification: zero-shot city classification — every example image and
      video that portrays one of the cities, scored against "a photo from {}".
 
