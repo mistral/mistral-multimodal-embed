@@ -7,15 +7,16 @@ Two tabs:
      using CLIP-style prompt ensembling (average unnormalized text embeddings
      per class, L2-normalize once).
 
-Model source: CONTRASTRAL_MODEL env var — an HF model id
-(default "mistralai/Contrastral") or a local path to the self-contained
-HF package.
+Model source: CONTRASTRAL_MODEL env var — a local path to the self-contained
+HF package (default) or an HF model id.
 
 Run locally:  uv run python app.py   (then open http://localhost:7860)
 """
 
 import json
+import logging
 import os
+import time
 from pathlib import Path
 
 import cv2
@@ -41,6 +42,8 @@ NUM_FRAMES = 16
 VIDEO_SIZE = 224
 MAX_TEXT_TOKENS = 512
 
+logger = logging.getLogger("contrastral")
+
 
 # ----------------------------------------------------------------- model
 
@@ -49,6 +52,8 @@ class Encoder:
     def __init__(self) -> None:
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         self.dtype = torch.bfloat16 if self.device == "cuda" else torch.float32
+        logger.info("loading model %s on %s (%s)", MODEL_PATH, self.device, self.dtype)
+        t0 = time.perf_counter()
         self.model = (
             AutoModel.from_pretrained(
                 MODEL_PATH, trust_remote_code=True, dtype=self.dtype
@@ -65,7 +70,7 @@ class Encoder:
         self.video_processor = AutoImageProcessor.from_pretrained(
             MODEL_PATH, trust_remote_code=True, size=VIDEO_SIZE
         )
-        print(f"[demo] model loaded on {self.device}", flush=True)
+        logger.info("model loaded in %.1fs", time.perf_counter() - t0)
 
     def embed_texts(self, texts: list[str], normalize: bool = True) -> np.ndarray:
         tok = self.tokenizer(
@@ -133,10 +138,12 @@ def get_index() -> dict:
     if index is not None:
         return index
     e = get_encoder()
+    logger.info("building asset index: %d images, %d videos", len(IMAGE_FILES), len(VIDEO_FILES))
+    t0 = time.perf_counter()
     image_embs = e.embed_images([Image.open(p).convert("RGB") for p in IMAGE_FILES])
     video_embs = np.stack([e.embed_video(p) for p in VIDEO_FILES])
     index = {"images": image_embs, "videos": video_embs}
-    print("[demo] asset index built", flush=True)
+    logger.info("asset index built in %.1fs", time.perf_counter() - t0)
     return index
 
 
@@ -144,10 +151,15 @@ def get_index() -> dict:
 
 
 def retrieve(query: str) -> tuple[list, list]:
+    t0 = time.perf_counter()
     idx = get_index()
     q = get_encoder().embed_texts([query])[0]
     img_scores = idx["images"] @ q
     vid_scores = idx["videos"] @ q
+    logger.info(
+        "retrieve %r in %.0fms (top image %.3f, top video %.3f)",
+        query, (time.perf_counter() - t0) * 1000, img_scores.max(), vid_scores.max(),
+    )
     img_rank = np.argsort(-img_scores)
     vid_rank = np.argsort(-vid_scores)
     images = [(str(IMAGE_FILES[r]), f"score {img_scores[r]:.3f}") for r in img_rank]
@@ -179,11 +191,17 @@ def classify(image: str) -> dict[str, float]:
         if isinstance(image, np.ndarray)
         else Image.open(image).convert("RGB")
     )
+    t0 = time.perf_counter()
     emb = e.embed_images([img])[0]
     logit_scale = float(e.model.logit_scale.float().exp())
     logits = logit_scale * (_CITY_EMBS @ emb)
     probs = np.exp(logits - logits.max())
     probs = probs / probs.sum()
+    top = int(np.argmax(probs))
+    logger.info(
+        "classify %s in %.0fms (top: %s %.1f%%)",
+        Path(image).name, (time.perf_counter() - t0) * 1000, CITIES[top], 100 * probs[top],
+    )
     return {CITIES[i]: float(probs[i]) for i in np.argsort(-probs)}
 
 
@@ -239,6 +257,10 @@ def build_ui() -> gr.Blocks:
 
 
 if __name__ == "__main__":
+    logging.basicConfig(
+        level=os.environ.get("CONTRASTRAL_LOG_LEVEL", "INFO").upper(),
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
     build_ui().launch(
         server_name="0.0.0.0",
         server_port=int(os.environ.get("GRADIO_PORT", "7860")),
