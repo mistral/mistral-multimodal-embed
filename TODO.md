@@ -10,7 +10,7 @@
 
 - [x] Replace demo assets with personal phone-gallery photos/videos (26 images + 1 video, metadata stripped, <=1024px, renamed image_N/video_N)
 - [ ] Re-run `example.ipynb` with the repo uv env (the current outputs were produced in a different environment)
-- [ ] Replace the hardcoded local `MODEL_PATH` in `example.ipynb` with `mistralai/Contrastral` before publishing
+- [ ] Replace the hardcoded local `MODEL_PATH` in `example.ipynb` and `app.py` with `mistralai/Contrastral` before publishing
 - [ ] Pick the license (proposed: Apache-2.0) and set it in `pyproject.toml` + README (currently `TODO`)
 - [ ] Fill in the README placeholder links: blog post, arXiv
 - [ ] Confirm the Hugging Face model repo (`mistralai/Contrastral`) is public/gated and the README link + quickstart `model_id` work end-to-end

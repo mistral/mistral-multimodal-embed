@@ -31,7 +31,11 @@ CITIES = ["Paris", "Stockholm", "New York", "London", "Bologna"]
 CITY_PROMPT = "a photo from {}"
 
 ASSETS = Path(__file__).resolve().parent / "assets"
-MODEL_PATH = os.environ.get("CONTRASTRAL_MODEL", "mistralai/Contrastral")
+MODEL_PATH = os.environ.get(
+    "CONTRASTRAL_MODEL",
+    # TODO: replace with "mistralai/Contrastral" before publishing
+    "/mnt/vast/shared/umberto.tomasini/model_soup_finalmix_13k_26k_050_050/model_soup_finalmix_13k_26k_050_050",
+)
 
 NUM_FRAMES = 16
 VIDEO_SIZE = 224
