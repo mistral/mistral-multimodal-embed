@@ -1,71 +1,126 @@
 {
   "queries": [
-    "a person cooking in a kitchen",
-    "a dog running on a beach",
-    "a time-lapse of clouds moving over mountains"
-  ],
-  "videos": [
-    {
-      "file": "videos/demo_video_0.mp4",
-      "query": "a person cooking in a kitchen",
-      "score": 0.253,
-      "origin": "kinetics_700"
-    },
-    {
-      "file": "videos/demo_video_1.mp4",
-      "query": "a dog running on a beach",
-      "score": 0.268,
-      "origin": "msvd"
-    },
-    {
-      "file": "videos/demo_video_2.mp4",
-      "query": "a time-lapse of clouds moving over mountains",
-      "score": 0.27,
-      "origin": "openvid_1m"
-    }
+    "a white lemur with a baby clinging to a tree in the forest",
+    "freshly baked bread in the oven",
+    "a log flume ride splashing down at an amusement park"
   ],
   "images": [
     {
-      "file": "images/demo_image_0.jpg",
-      "query": "a person cooking in a kitchen",
-      "score": 0.27,
-      "origin": "kinetics_400"
+      "file": "images/image_0.jpg",
+      "description": "The Moulin Rouge windmill sign in Paris on a sunny day"
     },
     {
-      "file": "images/demo_image_1.jpg",
-      "query": "a dog running on a beach",
-      "score": 0.234,
-      "origin": "openvid_1m"
+      "file": "images/image_1.jpg",
+      "description": "The west facade of Notre-Dame de Paris lit up at night"
     },
     {
-      "file": "images/demo_image_2.jpg",
-      "query": "a time-lapse of clouds moving over mountains",
-      "score": 0.266,
-      "origin": "openvid_1m"
+      "file": "images/image_2.jpg",
+      "description": "A white sifaka lemur with a baby on a tree trunk"
     },
     {
-      "file": "images/demo_image_3.jpg",
-      "query": "a person playing a musical instrument",
-      "score": 0.258,
-      "origin": "kinetics_400"
+      "file": "images/image_3.jpg",
+      "description": "An abandoned graffiti-covered bobsled track in a pine forest"
     },
     {
-      "file": "images/demo_image_4.jpg",
-      "query": "a city skyline at night",
-      "score": 0.285,
-      "origin": "didemo_train"
+      "file": "images/image_4.jpg",
+      "description": "A baked bread loaf in a home oven next to rising dough"
     },
     {
-      "file": "images/demo_image_5.jpg",
-      "query": "a cat sitting on a sofa",
-      "score": 0.244,
-      "origin": "vript_multilingual"
+      "file": "images/image_5.jpg",
+      "description": "Stockholm City Hall tower across the water on a sunny day"
     },
     {
-      "file": "images/demo_image_6.jpg",
-      "query": "people dancing at a party",
-      "score": 0.296,
-      "origin": "kinetics_700"
+      "file": "images/image_6.jpg",
+      "description": "A rusted plane wreck overgrown in jungle"
+    },
+    {
+      "file": "images/image_7.jpg",
+      "description": "Blue fishing boats moored in a harbor at sunset"
+    },
+    {
+      "file": "images/image_8.jpg",
+      "description": "The Eiffel Tower seen through green leaves from below"
+    },
+    {
+      "file": "images/image_9.jpg",
+      "description": "A Bologna street leading to the Two Towers, with a bus and scooters"
+    },
+    {
+      "file": "images/image_10.jpg",
+      "description": "The Fountain of Neptune in a medieval Italian piazza"
+    },
+    {
+      "file": "images/image_11.jpg",
+      "description": "The Statue of Liberty seen from below against a blue sky"
+    },
+    {
+      "file": "images/image_12.jpg",
+      "description": "Sharp grey limestone tsingy rock formations with green trees"
+    },
+    {
+      "file": "images/image_13.jpg",
+      "description": "A chameleon on a branch in front of giant baobab trees"
+    },
+    {
+      "file": "images/image_14.jpg",
+      "description": "A snowy canal at night with an iron footbridge and frozen water"
+    },
+    {
+      "file": "images/image_15.jpg",
+      "description": "A toco toucan with a big orange beak perched on a log"
+    },
+    {
+      "file": "images/image_16.jpg",
+      "description": "A view from a rocky ledge over a deep green canyon"
+    },
+    {
+      "file": "images/image_17.jpg",
+      "description": "Yurts and a small farmstead in a mountain valley with a winding river"
+    },
+    {
+      "file": "images/image_18.jpg",
+      "description": "A nomadic yurt on a grassy plain with snowy mountains and a lake"
+    },
+    {
+      "file": "images/image_19.jpg",
+      "description": "White sand dunes with a turquoise lagoon under a blue sky"
+    },
+    {
+      "file": "images/image_20.jpg",
+      "description": "A turquoise lagoon between white sand dunes under stormy clouds"
+    },
+    {
+      "file": "images/image_21.jpg",
+      "description": "A rocky cove with clear turquoise water and moored boats"
+    },
+    {
+      "file": "images/image_22.jpg",
+      "description": "A plate of fresh oysters with lemon on a pebble beach"
+    },
+    {
+      "file": "images/image_23.jpg",
+      "description": "Ancient moss-covered stone terraces climbing a jungle hillside"
+    },
+    {
+      "file": "images/image_24.jpg",
+      "description": "Tall wax palm trees rising above a misty green valley"
+    },
+    {
+      "file": "images/image_25.jpg",
+      "description": "A giant panda sitting among bamboo at golden hour"
     }
+  ],
+  "videos": [
+    {
+      "file": "videos/video_0.mp4",
+      "description": "A log flume ride splashing into the water at an amusement park",
+      "duration": 6.0
+    }
+  ],
+  "examples": [
+    "images/image_0.jpg",
+    "images/image_5.jpg",
+    "images/image_11.jpg",
+    "images/image_9.jpg"
   ]
 }

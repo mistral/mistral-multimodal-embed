@@ -51,8 +51,8 @@ with torch.inference_mode():
     text_features = model.get_text_features(tok.input_ids.to(device), tok.attention_mask.to(device))
 
 # --- images ---
-images = [Image.open("assets/images/demo_image_0.jpg").convert("RGB"),
-          Image.open("assets/images/demo_image_1.jpg").convert("RGB")]
+images = [Image.open("assets/images/image_0.jpg").convert("RGB"),
+          Image.open("assets/images/image_1.jpg").convert("RGB")]
 pixel_values = [p.to(device=device, dtype=dtype) for p in processor(images)["pixel_values"]]
 with torch.inference_mode():
     image_features = model.get_image_features(pixel_values)

@@ -24,63 +24,9 @@ import numpy as np
 import torch
 from PIL import Image
 # ----------------------------------------------------------------- demo data
-# CLIP ImageNet-style prompt ensemble (see the model README: average the
-# unnormalized text embeddings per class, then L2-normalize once)
-CLASSIFICATION_CATEGORIES = [
-    "a person cooking",
-    "a dog",
-    "clouds in the sky",
-    "a person dancing",
-    "someone swimming",
-    "a beach",
-    "a city skyline",
-    "a mountain",
-    "a person playing a musical instrument",
-    "a garden with flowers",
-]
-
-TEMPLATES = [
-    "a bad photo of {}",
-    "a photo of many {}",
-    "a sculpture of {}",
-    "a photo of the hard to see {}",
-    "a bright photo of {}",
-    "a photo of {}",
-    "a cropped photo of {}",
-    "a photo of a large {}",
-    "a photo of a small {}",
-    "a drawing of {}",
-    "a photo of the clean {}",
-    "a close-up photo of {}",
-    "a black and white photo of {}",
-    "a plastic {}",
-    "a photo of the cool {}",
-    "a low resolution photo of {}",
-    "a photo of the small {}",
-    "itap of {}",
-    "a photo of the large {}",
-    "a jpeg corrupted photo of {}",
-    "a blurry photo of {}",
-    "a good photo of {}",
-    "a rendition of {}",
-    "a photo of the nice {}",
-    "a photo of a {}",
-    "a photo of a nice {}",
-    "a photo of the weird {}",
-    "a dark photo of {}",
-    "a photo of the {}",
-    "a photo of one {}",
-    "a close-up photo of the {}",
-    "a tattoo of {}",
-    "a photo of a clean {}",
-    "a photo of a dirty {}",
-    "a cropped photo of a {}",
-    "a sticker of {}",
-    "a bright photo of a {}",
-    "a pixelated photo of {}",
-    "a sketch of {}",
-    "a photo of a cool {}",
-]
+# City classifier: score each image against one prompt per city.
+CITIES = ["Paris", "Stockholm", "New York", "London", "Bologna"]
+CITY_PROMPT = "a photo from {}"
 from transformers import AutoImageProcessor, AutoModel, AutoTokenizer
 
 ASSETS = Path(__file__).resolve().parent / "assets"
@@ -161,7 +107,9 @@ manifest = json.loads((ASSETS / "manifest.json").read_text())
 PRELOADED_QUERIES = manifest["queries"]
 IMAGE_FILES = [ASSETS / m["file"] for m in manifest["images"]]
 VIDEO_FILES = [ASSETS / m["file"] for m in manifest["videos"]]
-EXAMPLE_IMAGES = [str(ASSETS / m["file"]) for m in manifest["images"][:3]]
+EXAMPLE_IMAGES = [str(ASSETS / f) for f in manifest.get("examples", [])] or [
+    str(ASSETS / m["file"]) for m in manifest["images"][:3]
+]
 
 enc: Encoder | None = None
 index: dict | None = None
@@ -205,38 +153,30 @@ def retrieve(query: str) -> tuple[list, list]:
 # ----------------------------------------------------------------- tab 2: classification
 
 
-def class_embeddings() -> np.ndarray:
+def city_embeddings() -> np.ndarray:
     e = get_encoder()
-    prompts = [t.format(cat) for cat in CLASSIFICATION_CATEGORIES for t in TEMPLATES]
-    raw = e.embed_texts(prompts, normalize=False)
-    averaged = raw.reshape(len(CLASSIFICATION_CATEGORIES), len(TEMPLATES), -1).mean(
-        axis=1
-    )
-    return averaged / np.linalg.norm(averaged, axis=1, keepdims=True)
+    return e.embed_texts([CITY_PROMPT.format(city) for city in CITIES])
 
 
-_CLASS_EMBS: np.ndarray | None = None
+_CITY_EMBS: np.ndarray | None = None
 
 
 def classify(image: str) -> dict[str, float]:
-    global _CLASS_EMBS
+    global _CITY_EMBS
     if image is None:
         gr.Warning("Upload or pick an example image first.")
         return {}
     e = get_encoder()
-    if _CLASS_EMBS is None:
-        _CLASS_EMBS = class_embeddings()
-    img = (
-        Image.fromarray(image.astype(np.uint8)).convert("RGB")
-        if isinstance(image, np.ndarray)
+    if _CITY_EMBS is None:
+        _CITY_EMBS = city_embeddings()
+    img = Image.fromarray(image.astype(np.uint8)).convert("RGB") if isinstance(image, np.ndarray) \
         else Image.open(image).convert("RGB")
-    )
     emb = e.embed_images([img])[0]
     logit_scale = float(e.model.logit_scale.float().exp())
-    logits = logit_scale * (_CLASS_EMBS @ emb)
+    logits = logit_scale * (_CITY_EMBS @ emb)
     probs = np.exp(logits - logits.max())
     probs = probs / probs.sum()
-    return {CLASSIFICATION_CATEGORIES[i]: float(probs[i]) for i in np.argsort(-probs)}
+    return {CITIES[i]: float(probs[i]) for i in np.argsort(-probs)}
 
 
 # ----------------------------------------------------------------- ui
@@ -272,11 +212,9 @@ def build_ui() -> gr.Blocks:
             query.change(retrieve, inputs=query, outputs=[img_gallery, vid_gallery])
         with gr.Tab("Image classification"):
             gr.Markdown(
-                "Zero-shot classification with **CLIP-style prompt ensembling**: each of the "
-                f"{len(CLASSIFICATION_CATEGORIES)} categories is rendered with "
-                f'{len(TEMPLATES)} prompt templates ("a photo of a …", "a drawing of a …", …). '
-                "The unnormalized text embeddings are averaged per class and L2-normalized once, "
-                "then compared to the image embedding."
+                "Zero-shot **city classification**: the image embedding is scored against one text "
+                f"embedding per city, rendered as `{CITY_PROMPT.format('…')}`. No training involved — "
+                "just cosine similarity in the shared text/image space."
             )
             with gr.Row():
                 with gr.Column():
@@ -284,7 +222,7 @@ def build_ui() -> gr.Blocks:
                     gr.Examples(EXAMPLE_IMAGES, inputs=image_in, cache_examples=False)
                     cls_btn = gr.Button("Classify", variant="primary")
                 with gr.Column():
-                    label_out = gr.Label(num_top_classes=10, label="Categories")
+                    label_out = gr.Label(num_top_classes=len(CITIES), label="City")
             cls_btn.click(classify, inputs=image_in, outputs=label_out)
         demo.load(
             lambda: retrieve(PRELOADED_QUERIES[0]), outputs=[img_gallery, vid_gallery]
