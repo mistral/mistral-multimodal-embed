@@ -44,6 +44,8 @@ MAX_TEXT_TOKENS = 512
 
 logger = logging.getLogger("contrastral")
 
+torch.set_grad_enabled(False)  # inference-only, like the notebook
+
 
 # ----------------------------------------------------------------- model
 
