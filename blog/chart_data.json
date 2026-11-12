@@ -1,0 +1,134 @@
+{
+  "source": "Contrastral paper tables/longcaption.tex and tables/xm3600.tex (generated evaluation results, 2026-11-12)",
+  "metric": "R@1 percentage, mean of text-to-media and media-to-text at each model's best resolution and transform",
+  "long_context": [
+    {
+      "key": "ours",
+      "label": "Contrastral",
+      "size": "1.24B",
+      "mean": 71.2
+    },
+    {
+      "key": "pe",
+      "label": "PE-Core-L",
+      "size": "0.67B",
+      "mean": 54.8
+    },
+    {
+      "key": "pe_g",
+      "label": "PE-Core-G",
+      "size": "2.42B",
+      "mean": 64.5
+    },
+    {
+      "key": "metaclip2_h",
+      "label": "MetaCLIP 2-H",
+      "size": "1.86B",
+      "mean": 51.2
+    },
+    {
+      "key": "metaclip2_g",
+      "label": "MetaCLIP 2-bigG",
+      "size": "3.63B",
+      "mean": 51.6
+    },
+    {
+      "key": "siglip2",
+      "label": "SigLIP2-So400m",
+      "size": "1.14B",
+      "mean": 48.4
+    },
+    {
+      "key": "siglip2_g",
+      "label": "SigLIP2-g",
+      "size": "1.87B",
+      "mean": 49.9
+    },
+    {
+      "key": "tipsv2_l",
+      "label": "TIPSv2-L",
+      "size": "0.49B",
+      "mean": 50.7
+    },
+    {
+      "key": "tipsv2_g",
+      "label": "TIPSv2-g",
+      "size": "1.53B",
+      "mean": 54.7
+    },
+    {
+      "key": "eg2",
+      "label": "EmbeddingGemma 2",
+      "size": "0.44B",
+      "mean": 69.7
+    },
+    {
+      "key": "radio",
+      "label": "C-RADIOv4-So400m",
+      "size": "1.15B",
+      "mean": 52.2
+    },
+    {
+      "key": "radio_h",
+      "label": "C-RADIOv4-H",
+      "size": "1.37B",
+      "mean": 52.8
+    },
+    {
+      "key": "qwen",
+      "label": "Qwen3-VL-Embedding-2B",
+      "size": "2.13B",
+      "mean": 69.8
+    }
+  ],
+  "xm3600": [
+    {
+      "key": "ours",
+      "label": "Contrastral",
+      "size": "1.24B",
+      "English": 57.8,
+      "Other 35 languages": 59.7,
+      "All 36 languages": 59.7
+    },
+    {
+      "key": "metaclip2_g",
+      "label": "MetaCLIP 2-bigG",
+      "size": "3.63B",
+      "English": 51.1,
+      "Other 35 languages": 56.7,
+      "All 36 languages": 56.6
+    },
+    {
+      "key": "qwen",
+      "label": "Qwen3-VL-Embedding-2B",
+      "size": "2.13B",
+      "English": 59.1,
+      "Other 35 languages": 54.9,
+      "All 36 languages": 55.0
+    },
+    {
+      "key": "eg2",
+      "label": "EmbeddingGemma 2",
+      "size": "0.44B",
+      "English": 58.5,
+      "Other 35 languages": 53.6,
+      "All 36 languages": 53.7
+    },
+    {
+      "key": "pe_g",
+      "label": "PE-Core-G",
+      "size": "2.42B",
+      "English": 56.3,
+      "Other 35 languages": 13.7,
+      "All 36 languages": 14.8
+    },
+    {
+      "key": "tipsv2_l",
+      "label": "TIPSv2-L",
+      "size": "0.49B",
+      "English": 60.1,
+      "Other 35 languages": 3.7,
+      "All 36 languages": 5.2
+    }
+  ]
+}

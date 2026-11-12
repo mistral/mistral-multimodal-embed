@@ -31,3 +31,6 @@ hf_cache/
 # logs
 *.log
 nohup.out
+
+# generated blog preview
+blog/index.html
