@@ -1,6 +1,8 @@
 # Contrastral
 
-**One embedding space for text, images and videos** - a contrastive dual encoder that maps all three modalities into a shared, L2-normalized 1024-d space, so a dot product between any two embeddings is their cosine similarity. Use it for text<->video/image retrieval, zero-shot video and image classification, and similarity search.
+**One embedding space for text, images and videos** - a contrastive dual encoder
+that maps all three modalities into a shared, L2-normalized 1024-dimensional space.
+Use it for text<->video/image retrieval, zero-shot image/image classification, and similarity search.
 
 <p align="center">
   <img src="assets/pull_figure.png" alt="Contrastral pull figure" width="800">
@@ -22,15 +24,14 @@ uv sync --extra cu130   # CUDA 13.0 torch
 uv sync --extra cpu --extra dev   # + dev tooling
 ```
 
-The torch accelerator is selected via the `cpu` / `cu130` extras (see `[tool.uv.sources]` in `pyproject.toml`); for other accelerators and platform combinations, follow the [official uv PyTorch guide](https://docs.astral.sh/uv/guides/integration/pytorch/). Run everything through `uv run`, e.g.:
-
-```bash
-uv run python app.py
-```
+The torch accelerator is selected via the `cpu` / `cu130` extras (see `[tool.uv.sources]` in `pyproject.toml`).
+For other accelerators and platform combinations, follow the
+[official uv PyTorch guide](https://docs.astral.sh/uv/guides/integration/pytorch/).
 
 ## Quickstart
 
-The checkpoint is a self-contained HuggingFace package: model code ships alongside the weights and loads with `trust_remote_code=True`.
+The checkpoint is a self-contained HuggingFace package:
+model code ships alongside the weights and loads with `trust_remote_code=True`.
 
 ```python
 import torch
@@ -38,42 +39,54 @@ from PIL import Image
 from transformers import AutoImageProcessor, AutoModel, AutoTokenizer
 
 model_id = "mistralai/Contrastral"  # or a local path to the HF package
-device, dtype = "cuda", torch.bfloat16  # on CPU: "cpu", torch.float32
+device = "cuda" if torch.cuda.is_available() else "cpu"
+dtype = torch.bfloat16 if device == "cuda" else torch.float32
 
 model = AutoModel.from_pretrained(model_id, trust_remote_code=True, dtype=dtype).eval().to(device)
 tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
 processor = AutoImageProcessor.from_pretrained(model_id, trust_remote_code=True)
 
 # --- text ---
-tok = tokenizer(["a person cooking in a kitchen", "a dog running on a beach"],
-                padding=True, return_tensors="pt")
+tok = tokenizer(
+    ["iconic windmill", "a gothic cathedral"],
+    padding=True,
+    return_tensors="pt",
+)
 with torch.inference_mode():
     text_features = model.get_text_features(tok.input_ids.to(device), tok.attention_mask.to(device))
 
 # --- images ---
-images = [Image.open("assets/images/image_00.jpg").convert("RGB"),
-          Image.open("assets/images/image_01.jpg").convert("RGB")]
+images = [
+    Image.open("assets/images/image_00.jpg").convert("RGB"),
+    Image.open("assets/images/image_01.jpg").convert("RGB"),
+]
 pixel_values = [p.to(device=device, dtype=dtype) for p in processor(images)["pixel_values"]]
 with torch.inference_mode():
     image_features = model.get_image_features(pixel_values)
 
-# both are 1024-d, L2-normalized: a dot product is a cosine similarity
-print(image_features @ text_features.T)  # (2, 2): images x texts
+# features are 1024-dimensional and L2-normalized
+cos = image_features @ text_features.T
+print(cos)  # (num_images, num_texts)
 ```
 
-All returned features are L2-normalized float32, so a dot product is a cosine similarity. For zero-shot classification, render each class with several prompt templates ("a photo of a {}", "a drawing of a {}", ...), average the **unnormalized** text embeddings per class, then L2-normalize once - see the demo notebook.
+All returned features are L2-normalized, so a dot product is their cosine similarity.
 
 ## Demos
 
-- **Gradio app** (`app.py`): run `uv run python app.py` (open http://localhost:7860). Two tabs - text -> image/video retrieval (Search sorts the whole gallery by cosine similarity, Reset restores the disk order) and zero-shot city classification.
-- **Notebook** (`example.ipynb`): a walkthrough for Colab or your own infra - embed your own folder of images and videos, then run retrieval and classification.
+**Gradio app** (`app.py`): run `uv run python app.py` and open http://localhost:7860.
+Two tabs:
+- text -> image/video retrieval,
+- zero-shot city classification.
+
+**Notebook** (`example.ipynb`): a full example to run on your own infra or with Colab,
+covering both retrieval and classification.
 
 ## Citation
 
 ```bibtex
 @article{contrastral,
   title   = {Contrastral: One Embedding Space for Text, Images and Videos},
-  author  = {Tomasini, Umberto and others},
+  author  = {Lastname, Firstname and Lastname, Firstname},  % TODO: fill author list
   year    = {2026},
   journal = {arXiv preprint arXiv:TODO},  % TODO: fill with the arXiv link
 }

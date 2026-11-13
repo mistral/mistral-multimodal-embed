@@ -60,7 +60,6 @@ IMAGE_FILES = [ASSETS / m["file"] for m in manifest["images"]]
 VIDEO_FILES = [ASSETS / m["file"] for m in manifest["videos"]]
 _cls_examples = manifest["classification_examples"]
 EXAMPLE_IMAGES = [str(ASSETS / f) for f in _cls_examples["images"]]
-
 ALL_FILES = IMAGE_FILES + VIDEO_FILES  # disk order: images, then videos, alphabetical
 
 
@@ -101,8 +100,18 @@ def load_model() -> Model:
 @torch.inference_mode()
 def embed_texts(texts: Sequence[str], normalize: bool = True) -> torch.Tensor:
     m = load_model()
-    tok = m.tokenizer(texts, padding=True, return_tensors="pt", truncation=True, max_length=MAX_TEXT_TOKENS)
-    feats = m.model.get_text_features(tok.input_ids.to(m.device), tok.attention_mask.to(m.device), normalize=normalize)
+    tok = m.tokenizer(
+        texts,  # type: ignore
+        padding=True,
+        return_tensors="pt",
+        truncation=True,
+        max_length=MAX_TEXT_TOKENS,
+    )
+    feats = m.model.get_text_features(
+        tok.input_ids.to(m.device),
+        tok.attention_mask.to(m.device),
+        normalize=normalize,
+    )  # type: ignore
     return feats.float()
 
 
@@ -136,7 +145,7 @@ def embed_images(paths: Sequence[str | Path]) -> torch.Tensor:
     images = [read_image(p) for p in paths]
     px = m.image_processor(images)["pixel_values"]
     px = [p.to(device=m.device, dtype=m.dtype) for p in px]
-    return m.model.get_image_features(px).float()
+    return m.model.get_image_features(px).float()  # type: ignore
 
 
 @torch.inference_mode()
@@ -147,7 +156,7 @@ def embed_videos(paths: Sequence[str | Path]) -> torch.Tensor:
         frames = read_frames(path)
         px = m.video_processor(frames)["pixel_values"]
         videos.append(torch.stack(px).to(device=m.device, dtype=m.dtype))
-    return m.model.get_video_features(videos).float()
+    return m.model.get_video_features(videos).float()  # type: ignore
 
 
 # ----------------------------------------------------------------- caches
@@ -253,7 +262,7 @@ def build_ui() -> gr.Blocks:
         )
         with gr.Tab("Text -> image / video retrieval"):
             gr.Markdown(
-                "Text -> image/video **retrieval**: the query is embedded and the "
+                "**Text -> image/video retrieval**: the query is embedded and the "
                 "gallery is sorted by cosine similarity to it. First search can be "
                 "slow: we load the model and embed all images and videos."
             )
@@ -268,10 +277,9 @@ def build_ui() -> gr.Blocks:
             reset_btn.click(reset_gallery, outputs=[query, results])
         with gr.Tab("City classification"):
             gr.Markdown(
-                "Zero-shot **city classification**: the image embedding is scored against one text "
+                "**City classification**: the image embedding is scored against one text "
                 f"embedding per city, rendered as `{CITY_PROMPT.format('...')}`.\n\n"
-                "No training involved - just cosine similarity in the shared text/image space. "
-                "The first click loads the model."
+                "Zero-shot - no training involved. First run can be slow."
             )
             with gr.Row():
                 with gr.Column():
