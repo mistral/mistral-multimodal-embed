@@ -4,6 +4,12 @@
 
 ## Charts
 
+The five-company headline chart is generated from [headline_data.json](headline_data.json), a snapshot of the paper’s generated evaluation results. It selects the best-scoring model from each company separately for each task group. Regenerate it with:
+
+```bash
+uvx --with matplotlib python blog/make_headline_chart.py
+```
+
 The two retrieval bar charts are generated from [chart_data.json](chart_data.json), a snapshot of the paper's generated `tables/longcaption.tex` and `tables/xm3600.tex` results. It contains the plotted R@1 scores, model names and total parameter counts. If the paper results change, update this snapshot, then regenerate the charts from this repository without a paper checkout:
 
 ```bash

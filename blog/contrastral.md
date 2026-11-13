@@ -55,6 +55,10 @@ Contrastral has 1.24B parameters: a 409M vision transformer, a 50M spatio-tempor
 783M text encoder. No smaller open model scores higher on both image and video retrieval and classification. Among larger
 models, only Qwen3-VL-Embedding (8B in retrieval, 2B and 8B in video classification) and PE-Core-G (image classification) score higher.
 
+![Best model from each of five companies in each task group, selected separately for each panel among models up to 4B parameters. Scores average each group’s benchmarks at the best tested resolution and transform; instruction-based models are selected using task-tuned scores. Each axis shows 0–20% in its lower quarter, then skips to 50% for images or 30% for videos. For instruction-based models, solid bars show neutral scores and dashed outlines show task-tuned gains (labels: neutral/tuned). Retrieval uses R@1; classification uses top-1 except PA-100K mAP. Higher is better.](img/headline.png)
+
+The model-size view below includes all evaluated models, beyond the selected company leaders.
+
 ![Mean retrieval R@1 or classification top-1 accuracy versus model size. Each point averages the benchmarks in its task group at their best tested resolution and transform; PA-100K uses mAP. The dashed line traces the Pareto front. Higher is better.](img/larger_models.png)
 
 ## Built for real collections
