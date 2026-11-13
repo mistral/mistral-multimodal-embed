@@ -140,6 +140,56 @@
       "file": "videos/video_04.mp4",
       "description": "Flamingos and macaws in an indoor tropical garden",
       "duration": 7.2
+    },
+    {
+      "file": "videos/video_05.mp4",
+      "description": "Canada geese around a water fountain at a waterfront park at golden hour",
+      "duration": 9.0
+    },
+    {
+      "file": "videos/video_06.mp4",
+      "description": "A giant panda lying on its back in a grassy enclosure",
+      "duration": 13.9
+    },
+    {
+      "file": "videos/video_07.mp4",
+      "description": "A herd of horses and foals moving across a grassy hillside under a cloudy sky",
+      "duration": 7.9
+    },
+    {
+      "file": "videos/video_08.mp4",
+      "description": "A ring-tailed lemur eating on a red sand path",
+      "duration": 12.8
+    },
+    {
+      "file": "videos/video_09.mp4",
+      "description": "A giant tortoise walking on a volcanic rock path",
+      "duration": 8.8
+    },
+    {
+      "file": "videos/video_10.mp4",
+      "description": "A sea lion sitting on a wooden bench in the forest",
+      "duration": 11.3
+    },
+    {
+      "file": "videos/video_11.mp4",
+      "description": "A shark swimming over a sandy seabed seen from above while snorkeling",
+      "duration": 12.9
+    },
+    {
+      "file": "videos/video_12.mp4",
+      "description": "Mountain gorillas resting and playing in dense jungle vegetation",
+      "duration": 11.0
+    },
+    {
+      "file": "videos/video_13.mp4",
+      "description": "A mother gorilla carrying a baby through misty bamboo forest",
+      "duration": 16.9
+    },
+    {
+      "file": "videos/video_14.mp4",
+      "description": "A silverback gorilla walking beside a rocky stream in the rainforest",
+      "duration": 7.2
     }
   ],
   "examples": [
