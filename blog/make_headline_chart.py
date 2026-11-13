@@ -137,23 +137,26 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
             upper.text(x, score + pad, f"{score:.1f}", ha="center", va="bottom", fontsize=8.5,
                        weight="bold" if f"{score:.1f}" == best else "normal", color=INK)
 
-        # Cut five matching triangular dents into both sides of the break.
-        # Shared x coordinates align every tip, and the depths match on screen
-        # despite the upper and lower axes using different score scales.
-        edges = np.linspace(x - width * 0.47, x + width * 0.47, 6)
-        dent_fraction = 0.05
+        # Four separate, deep triangular cutouts remain visible in the PDF.
+        # Shared x coordinates align every tip on the two sides of the break.
+        centers = np.linspace(x - width * 0.34, x + width * 0.34, 4)
+        half_base = width * 0.10
+        dent_fraction = 0.085
         for ax, edge_y, depth, direction in (
             (upper, lo, dent_fraction * (hi - lo), 1),
             (lower, 20, dent_fraction * 20 * upper_height / lower_height, -1),
         ):
-            points = [(edges[0], edge_y)]
-            for start, end in zip(edges[:-1], edges[1:], strict=True):
-                points.append(((start + end) / 2, edge_y + direction * depth))
-                points.append((end, edge_y))
             outside = edge_y - direction * depth
-            points.extend(((edges[-1], outside), (edges[0], outside)))
-            ax.add_patch(Polygon(points, closed=True, facecolor="white",
-                                 edgecolor="none", zorder=5))
+            for center in centers:
+                points = [
+                    (center - half_base, edge_y),
+                    (center, edge_y + direction * depth),
+                    (center + half_base, edge_y),
+                    (center + half_base, outside),
+                    (center - half_base, outside),
+                ]
+                ax.add_patch(Polygon(points, closed=True, facecolor="white",
+                                     edgecolor="none", zorder=5))
 
         add_logo(lower, row["company"], x)
         name = BAR_NAME[row["key"]]
