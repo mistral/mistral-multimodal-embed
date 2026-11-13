@@ -31,7 +31,8 @@ from transformers import AutoImageProcessor, AutoModel, AutoTokenizer
 
 # ----------------------------------------------------------------- demo data
 # City classifier: score each image against one prompt per city.
-CITIES = ["Paris", "Stockholm", "New York", "London", "Bologna"]
+CITIES = ["Paris", "Stockholm", "New York", "London", "Bologna",
+          "Rome", "Barcelona", "Madrid", "Copenhagen"]
 CITY_PROMPT = "a photo from {}"
 
 ASSETS = Path(__file__).resolve().parent / "assets"
@@ -198,26 +199,20 @@ def city_embeddings() -> np.ndarray:
 _CITY_EMBS: np.ndarray | None = None
 
 
-def classify(image: str | None, video: str | None) -> dict[str, float]:
+def classify(file: str | None) -> dict[str, float]:
     global _CITY_EMBS
-    if image is None and video is None:
+    if file is None:
         gr.Warning("Upload or pick an example image or video first.")
         return {}
     e = get_encoder()
     if _CITY_EMBS is None:
         _CITY_EMBS = city_embeddings()
     t0 = time.perf_counter()
-    if video is not None:
-        emb = e.embed_video(Path(video))
-        source = Path(video).name
+    source = Path(file).name
+    if source.lower().endswith(".mp4"):
+        emb = e.embed_video(Path(file))
     else:
-        img = (
-            Image.fromarray(image.astype(np.uint8)).convert("RGB")
-            if isinstance(image, np.ndarray)
-            else Image.open(image).convert("RGB")
-        )
-        emb = e.embed_images([img])[0]
-        source = Path(image).name
+        emb = e.embed_images([Image.open(file).convert("RGB")])[0]
     logit_scale = float(e.model.logit_scale.float().exp())
     logits = logit_scale * (_CITY_EMBS @ emb)
     probs = np.exp(logits - logits.max())
@@ -263,18 +258,13 @@ def build_ui() -> gr.Blocks:
                 f"embedding per city, rendered as `{CITY_PROMPT.format('…')}`. No training involved — "
                 "just cosine similarity in the shared text/image space."
             )
-            with gr.Row():
-                with gr.Column():
-                    image_in = gr.Image(type="filepath", label="Image")
-                    if EXAMPLE_IMAGES:
-                        gr.Examples(EXAMPLE_IMAGES, inputs=image_in, cache_examples=False)
-                with gr.Column():
-                    video_in = gr.Video(label="…or a video")
-                    if EXAMPLE_VIDEOS:
-                        gr.Examples(EXAMPLE_VIDEOS, inputs=video_in, cache_examples=False)
+            file_in = gr.File(file_types=["image", "video"], label="Image or video")
+            gr.Examples(
+                EXAMPLE_IMAGES + EXAMPLE_VIDEOS, inputs=file_in, label="Examples"
+            )
             cls_btn = gr.Button("Classify", variant="primary")
             label_out = gr.Label(num_top_classes=len(CITIES), label="City")
-            cls_btn.click(classify, inputs=[image_in, video_in], outputs=label_out)
+            cls_btn.click(classify, inputs=file_in, outputs=label_out)
     return demo
 
 
