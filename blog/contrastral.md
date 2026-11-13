@@ -45,9 +45,9 @@ We compared Contrastral with 14 open-weight encoders from Meta, Google, NVIDIA a
 zero-shot protocol: 37 benchmarks covering image retrieval, image classification, video retrieval and video
 classification, each evaluated at the best over several input resolutions and transforms.
 
-> **How to read the plots.** For **retrieval**, the metric is **R@1 (recall at rank 1)**: the
+> **How to read the plots.** For **retrieval**, the metric is R@1 (recall at rank 1): the
 > percentage of searches whose first result is relevant, averaged over text-to-image/video and
-> image/video-to-text directions. For **classification**, the metric is **top-1 accuracy**:
+> image/video-to-text directions. For classification, the metric is top-1 accuracy:
 > the percentage of images or videos whose highest-scoring class is correct. The four-panel
 > plots average scores across benchmarks in each task group.
 
