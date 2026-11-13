@@ -1,0 +1,209 @@
+{
+  "source": "Contrastral paper figures/scripts/headline.py and generated evaluation results, 2026-11-13",
+  "selection": "Contrastral and the best scoring model up to 4B parameters from each other company in each task group; instruction-tuned scores select instruction-based models.",
+  "method": "Mean over benchmarks in each task group, best tested resolution and transform per benchmark. Retrieval scores are mean R@1 over both directions; classification scores are top-1 except PA-100K mAP.",
+  "panels": [
+    {
+      "title": "Image retrieval",
+      "metric": "R@1",
+      "upper_min": 50,
+      "upper_max": 85,
+      "n_benchmarks": 12,
+      "models": [
+        {
+          "company": "Mistral AI",
+          "key": "ours",
+          "label": "Contrastral",
+          "size": "1.24B",
+          "color": "#FA500E",
+          "score": 80.2341
+        },
+        {
+          "company": "Meta",
+          "key": "metaclip2_g",
+          "label": "MetaCLIP 2-bigG",
+          "size": "3.63B",
+          "color": "#596779",
+          "score": 75.5332
+        },
+        {
+          "company": "Google",
+          "key": "eg2",
+          "label": "EmbeddingGemma 2",
+          "size": "0.44B",
+          "color": "#E377C2",
+          "score": 75.7512,
+          "neutral": 73.766
+        },
+        {
+          "company": "NVIDIA",
+          "key": "radio_h",
+          "label": "C-RADIOv4-H",
+          "size": "1.37B",
+          "color": "#4f7c00",
+          "score": 75.5826
+        },
+        {
+          "company": "Alibaba",
+          "key": "qwen",
+          "label": "Qwen3-VL-Embedding-2B",
+          "size": "2.13B",
+          "color": "#9467BD",
+          "score": 77.5412,
+          "neutral": 74.4114
+        }
+      ]
+    },
+    {
+      "title": "Image classification",
+      "metric": "top-1",
+      "upper_min": 50,
+      "upper_max": 85,
+      "n_benchmarks": 18,
+      "models": [
+        {
+          "company": "Mistral AI",
+          "key": "ours",
+          "label": "Contrastral",
+          "size": "1.24B",
+          "color": "#FA500E",
+          "score": 79.1596
+        },
+        {
+          "company": "Meta",
+          "key": "pe_g",
+          "label": "PE-Core-G",
+          "size": "2.42B",
+          "color": "#14507a",
+          "score": 81.5795
+        },
+        {
+          "company": "Google",
+          "key": "siglip2_g",
+          "label": "SigLIP2-g",
+          "size": "1.87B",
+          "color": "#b87e00",
+          "score": 78.4362
+        },
+        {
+          "company": "NVIDIA",
+          "key": "radio_h",
+          "label": "C-RADIOv4-H",
+          "size": "1.37B",
+          "color": "#4f7c00",
+          "score": 77.3328
+        },
+        {
+          "company": "Alibaba",
+          "key": "qwen",
+          "label": "Qwen3-VL-Embedding-2B",
+          "size": "2.13B",
+          "color": "#9467BD",
+          "score": 69.514,
+          "neutral": 65.206
+        }
+      ]
+    },
+    {
+      "title": "Video retrieval",
+      "metric": "R@1",
+      "upper_min": 30,
+      "upper_max": 72,
+      "n_benchmarks": 10,
+      "models": [
+        {
+          "company": "Mistral AI",
+          "key": "ours",
+          "label": "Contrastral",
+          "size": "1.24B",
+          "color": "#FA500E",
+          "score": 64.0287
+        },
+        {
+          "company": "Meta",
+          "key": "pe_g",
+          "label": "PE-Core-G",
+          "size": "2.42B",
+          "color": "#14507a",
+          "score": 60.8684
+        },
+        {
+          "company": "Google",
+          "key": "eg2",
+          "label": "EmbeddingGemma 2",
+          "size": "0.44B",
+          "color": "#E377C2",
+          "score": 61.0163,
+          "neutral": 59.3594
+        },
+        {
+          "company": "NVIDIA",
+          "key": "radio_h",
+          "label": "C-RADIOv4-H",
+          "size": "1.37B",
+          "color": "#4f7c00",
+          "score": 47.5022
+        },
+        {
+          "company": "Alibaba",
+          "key": "qwen",
+          "label": "Qwen3-VL-Embedding-2B",
+          "size": "2.13B",
+          "color": "#9467BD",
+          "score": 61.9373,
+          "neutral": 61.2186
+        }
+      ]
+    },
+    {
+      "title": "Video classification",
+      "metric": "top-1",
+      "upper_min": 30,
+      "upper_max": 72,
+      "n_benchmarks": 8,
+      "models": [
+        {
+          "company": "Mistral AI",
+          "key": "ours",
+          "label": "Contrastral",
+          "size": "1.24B",
+          "color": "#FA500E",
+          "score": 56.9642
+        },
+        {
+          "company": "Meta",
+          "key": "pe_g",
+          "label": "PE-Core-G",
+          "size": "2.42B",
+          "color": "#14507a",
+          "score": 55.0572
+        },
+        {
+          "company": "Google",
+          "key": "videoprism",
+          "label": "VideoPrism-LvT-L",
+          "size": "0.58B",
+          "color": "#C2185B",
+          "score": 51.4617
+        },
+        {
+          "company": "NVIDIA",
+          "key": "radio_h",
+          "label": "C-RADIOv4-H",
+          "size": "1.37B",
+          "color": "#4f7c00",
+          "score": 47.5914
+        },
+        {
+          "company": "Alibaba",
+          "key": "qwen",
+          "label": "Qwen3-VL-Embedding-2B",
+          "size": "2.13B",
+          "color": "#9467BD",
+          "score": 57.8238,
+          "neutral": 54.6881
+        }
+      ]
+    }
+  ]
+}
