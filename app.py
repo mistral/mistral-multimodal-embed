@@ -15,6 +15,8 @@ import logging
 import os
 import time
 from collections.abc import Sequence
+from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 
 os.environ["GRADIO_ANALYTICS_ENABLED"] = "False"
@@ -44,22 +46,32 @@ NUM_FRAMES = 16
 VIDEO_SIZE = 224
 MAX_TEXT_TOKENS = 512
 
+manifest = json.loads((ASSETS / "manifest.json").read_text())
+EXAMPLE_QUERIES = manifest["queries"]
+IMAGE_FILES = [ASSETS / m["file"] for m in manifest["images"]]
+VIDEO_FILES = [ASSETS / m["file"] for m in manifest["videos"]]
+_cls_examples = manifest["classification_examples"]
+EXAMPLE_FILES = [str(ASSETS / f) for f in _cls_examples["images"] + _cls_examples["videos"]]
+
+ALL_FILES = IMAGE_FILES + VIDEO_FILES  # disk order: images, then videos, alphabetical
+
 
 # ----------------------------------------------------------------- model
 
-model = None
-tokenizer = None
-image_processor = None
-video_processor = None
-device = None
-dtype = None
-logit_scale = None
+
+@dataclass(frozen=True)
+class Model:
+    model: AutoModel
+    tokenizer: AutoTokenizer
+    image_processor: AutoImageProcessor
+    video_processor: AutoImageProcessor
+    device: str
+    dtype: torch.dtype
+    logit_scale: float
 
 
-def load_model() -> None:
-    global model, tokenizer, image_processor, video_processor, device, dtype, logit_scale
-    if model is not None:
-        return
+@cache
+def load_model() -> Model:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     dtype = torch.bfloat16 if device == "cuda" else torch.float32
     logger.info("loading model %s on %s (%s)", MODEL_PATH, device, dtype)
@@ -69,22 +81,28 @@ def load_model() -> None:
         .eval()
         .to(device)
     )
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH, trust_remote_code=True)
-    image_processor = AutoImageProcessor.from_pretrained(MODEL_PATH, trust_remote_code=True)
-    video_processor = AutoImageProcessor.from_pretrained(
-        MODEL_PATH, trust_remote_code=True, size=VIDEO_SIZE
+    m = Model(
+        model=model,
+        tokenizer=AutoTokenizer.from_pretrained(MODEL_PATH, trust_remote_code=True),
+        image_processor=AutoImageProcessor.from_pretrained(MODEL_PATH, trust_remote_code=True),
+        video_processor=AutoImageProcessor.from_pretrained(
+            MODEL_PATH, trust_remote_code=True, size=VIDEO_SIZE
+        ),
+        device=device,
+        dtype=dtype,
+        logit_scale=model.logit_scale.float().exp().item(),
     )
-    logit_scale = model.logit_scale.float().exp().item()
     logger.info("model loaded in %.1fs", time.perf_counter() - t0)
+    return m
 
 
 def embed_texts(texts: Sequence[str], normalize: bool = True) -> torch.Tensor:
-    load_model()
-    tok = tokenizer(
+    m = load_model()
+    tok = m.tokenizer(
         texts, padding=True, return_tensors="pt", truncation=True, max_length=MAX_TEXT_TOKENS
     )
-    feats = model.get_text_features(
-        tok.input_ids.to(device), tok.attention_mask.to(device), normalize=normalize
+    feats = m.model.get_text_features(
+        tok.input_ids.to(m.device), tok.attention_mask.to(m.device), normalize=normalize
     )
     return feats.float()
 
@@ -110,48 +128,39 @@ def read_frames(path: str | Path) -> list[Image.Image]:
 
 
 def embed_images(paths: Sequence[str | Path]) -> torch.Tensor:
-    load_model()
+    m = load_model()
     images = [read_image(p) for p in paths]
-    px = image_processor(images)["pixel_values"]
-    px = [p.to(device=device, dtype=dtype) for p in px]
-    return model.get_image_features(px).float()
+    px = m.image_processor(images)["pixel_values"]
+    px = [p.to(device=m.device, dtype=m.dtype) for p in px]
+    return m.model.get_image_features(px).float()
 
 
 def embed_videos(paths: Sequence[str | Path]) -> torch.Tensor:
-    load_model()
+    m = load_model()
     videos = []
     for path in paths:
         frames = read_frames(path)
-        px = video_processor(frames)["pixel_values"]
-        videos.append(torch.stack(px).to(device=device, dtype=dtype))
-    return model.get_video_features(videos).float()
+        px = m.video_processor(frames)["pixel_values"]
+        videos.append(torch.stack(px).to(device=m.device, dtype=m.dtype))
+    return m.model.get_video_features(videos).float()
 
 
-# ----------------------------------------------------------------- demo data
-
-manifest = json.loads((ASSETS / "manifest.json").read_text())
-EXAMPLE_QUERIES = manifest["queries"]
-IMAGE_FILES = [ASSETS / m["file"] for m in manifest["images"]]
-VIDEO_FILES = [ASSETS / m["file"] for m in manifest["videos"]]
-_CLS_EXAMPLES = manifest["classification_examples"]
-EXAMPLE_FILES = [str(ASSETS / f) for f in _CLS_EXAMPLES["images"] + _CLS_EXAMPLES["videos"]]
-
-ALL_FILES = IMAGE_FILES + VIDEO_FILES  # disk order: images, then videos, alphabetical
-
-_image_video_embs: torch.Tensor | None = None
+# ----------------------------------------------------------------- caches
 
 
+@cache
 def get_index() -> torch.Tensor:
-    global _image_video_embs
-    if _image_video_embs is not None:
-        return _image_video_embs
+    """Embeddings of every asset, images then videos, in disk order."""
     logger.info("building asset index: %d images, %d videos", len(IMAGE_FILES), len(VIDEO_FILES))
     t0 = time.perf_counter()
-    image_embs = embed_images(IMAGE_FILES)
-    video_embs = embed_videos(VIDEO_FILES)
-    _image_video_embs = torch.cat([image_embs, video_embs], dim=0)
+    index = torch.cat([embed_images(IMAGE_FILES), embed_videos(VIDEO_FILES)], dim=0)
     logger.info("asset index built in %.1fs", time.perf_counter() - t0)
-    return _image_video_embs
+    return index
+
+
+@cache
+def get_city_embs() -> torch.Tensor:
+    return embed_texts([CITY_PROMPT.format(city) for city in CITIES])
 
 
 # ----------------------------------------------------------------- tab 1: retrieval
@@ -168,8 +177,7 @@ def retrieve(query: str) -> list:
         gr.Warning("Type a query or pick an example first.")
         return default_gallery()
     t0 = time.perf_counter()
-    txt_emb = embed_texts([query])[0]
-    cos = txt_emb @ get_index().T
+    cos = embed_texts([query])[0] @ get_index().T
     order = torch.argsort(cos, descending=True)
     logger.info(
         "retrieve %r in %.0fms (top: %s %.3f)",
@@ -188,24 +196,19 @@ def reset_gallery() -> tuple[str, list]:
 
 # ----------------------------------------------------------------- tab 2: classification
 
-_city_embs: torch.Tensor | None = None
-
 
 def classify(file: str | None) -> dict[str, float]:
-    global _city_embs
     if file is None:
         gr.Warning("Upload or pick an example image or video first.")
         return {}
-    if _city_embs is None:
-        _city_embs = embed_texts([CITY_PROMPT.format(city) for city in CITIES])
     t0 = time.perf_counter()
     source = Path(file).name
     if source.lower().endswith(".mp4"):
         emb = embed_videos([file])[0]
     else:
         emb = embed_images([file])[0]
-    cos = _city_embs @ emb
-    probs = torch.softmax(cos * logit_scale, dim=-1)
+    cos = emb @ get_city_embs().T
+    probs = torch.softmax(cos * load_model().logit_scale, dim=-1)
     top = int(torch.argmax(probs))
     logger.info(
         "classify %s in %.0fms (top: %s %.1f%%)",
