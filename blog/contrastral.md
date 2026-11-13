@@ -2,13 +2,13 @@
 
 <!-- DRAFT, PRIVATE. Highlighted ==text== = to confirm before release (licence, links, date). -->
 
-Today, we're releasing Contrastral, an open-weight model that embeds images, videos and text in many
-languages into one shared space. At 1.2B parameters, it is the strongest open image and video retriever
+Today, we're releasing Contrastral, an open-weight model that embeds images, videos and multilingual text
+into one shared space. At 1.2B parameters, it is the strongest open image and video retriever
 up to 4B parameters, and ranks second on zero-shot image and video classification, behind models
 1.7–2× its size.
 
-Contrastral reads images and video clips at their native resolution and aspect ratio, and text of any
-length in many languages. It pushes the Pareto front of accuracy
+Contrastral reads images and video clips at their native resolution and aspect ratio, and multilingual text of any
+length. It pushes the Pareto front of accuracy
 versus model size and versus latency. ==The weights and inference code are available on Hugging Face under
 the [licence TBD], together with the technical report.==
 
@@ -16,10 +16,10 @@ the [licence TBD], together with the technical report.==
 
 ## Multimodal embeddings
 
-Embedding images, videos and text in a shared space makes large media collections searchable. A query can be
-a sentence describing which media the user is looking for, or an image or video similar to such media, and the closest images
+Embedding images, videos and text in a shared space makes large media collections searchable. A search query can be
+a sentence describing the desired media, or an image or video similar to such media, and the closest images
 and videos in the collection are returned. Each item in the collection is embedded once, offline, and only the query is embedded at search
-time, so search is a nearest-neighbour lookup. A generative vision-language model could answer the same
+time, so search boils down to a nearest-neighbour lookup. A generative vision-language model could answer the same
 queries, but running it over millions of images or hours of video for every query is slow and expensive.
 
 ![Retrieval, zero-shot classification and deduplication in Contrastral's embedding space. Numbers are cosine similarities with the query (illustrative).](img/use_cases.png)
@@ -64,7 +64,7 @@ models, only Qwen3-VL-Embedding (8B in retrieval, 2B and 8B in video classificat
 Real descriptions are often long: product sheets, incident reports, paragraph-long scene descriptions. Most
 dual encoders truncate text at 32–77 tokens, which can cut the very detail a query is about. Contrastral's text
 tower has no fixed context limit. Across the long-context retrieval suite, it has the highest mean R@1
-among models up to 4B parameters (71.2).
+among models up to 4B parameters.
 
 ![Mean R@1 over DOCCI (images), ActivityNet, PVD and DiDeMo (videos) for models up to 4B parameters with a full-suite score. R@1 is the percentage of searches whose first result is relevant, averaged over both retrieval directions at each model's best resolution and transform. Size is total parameters; higher is better.](img/long_context_retrieval.png)
 
