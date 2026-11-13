@@ -99,10 +99,11 @@ def validate(panels: list[dict]) -> None:
 
 def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -> None:
     lo, hi = panel["upper_min"], panel["upper_max"]
-    # Four fifths of the plotting height displays the score range; one fifth starts at zero.
-    upper_height, lower_height = 0.20, 0.05
+    # Three quarters of the plotting height displays the score range;
+    # the lower quarter starts at zero.
+    upper_height, lower_height = 0.1875, 0.0625
     upper = fig.add_axes((left, upper_bottom, 0.43, upper_height))
-    lower = fig.add_axes((left, upper_bottom - 0.070, 0.43, lower_height), sharex=upper)
+    lower = fig.add_axes((left, upper_bottom - lower_height - 0.020, 0.43, lower_height), sharex=upper)
     upper.set_ylim(lo, hi)
     lower.set_ylim(0, 20)
     upper.set_xlim(-0.55, 4.55)
@@ -206,8 +207,9 @@ def main() -> None:
         "text.color": INK,
     })
     fig = plt.figure(figsize=(9.2, 5.1), dpi=180, facecolor="white")
-    for panel, (left, y) in zip(panels, ((0.05, 0.71), (0.55, 0.71),
-                                        (0.05, 0.22), (0.55, 0.22)), strict=True):
+    # Keep the panel tops and the lower baselines fixed as the break moves up.
+    for panel, (left, y) in zip(panels, ((0.05, 0.7225), (0.55, 0.7225),
+                                        (0.05, 0.2325), (0.55, 0.2325)), strict=True):
         draw_panel(fig, panel, left, y)
     output = HERE / "img" / "headline.png"
     fig.savefig(output, dpi=180, facecolor="white", metadata={"Software": "Matplotlib"})
