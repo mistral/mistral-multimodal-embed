@@ -233,6 +233,11 @@ def build_ui() -> gr.Blocks:
             "L2-normalized 1024-d space, so a dot product is a cosine similarity."
         )
         with gr.Tab("Text -> image / video retrieval"):
+            gr.Markdown(
+                "Text -> image/video **retrieval**: the query is embedded and every "
+                "image and video is ranked by cosine similarity. The first search is "
+                "slow - all image and video embeddings are computed once, then cached."
+            )
             query = gr.Textbox(
                 label="Search", placeholder="Describe what you are looking for..."
             )
