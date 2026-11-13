@@ -10,6 +10,7 @@ Two tabs:
 Run locally:  uv run python app.py   (then open http://localhost:7860)
 """
 
+import hashlib
 import json
 import logging
 import os
@@ -46,6 +47,7 @@ CITIES = ["Paris", "Stockholm", "New York", "London", "Bologna",
 CITY_PROMPT = "a photo from {}"
 
 ASSETS = Path(__file__).resolve().parent / "assets"
+EMB_CACHE_DIR = Path("/tmp/contrastral")
 # TODO: switch back to "mistralai/Contrastral" once the model is public
 MODEL_PATH = "/mnt/vast/shared/umberto.tomasini/model_soup_finalmix_13k_26k_050_050/model_soup_finalmix_13k_26k_050_050"
 
@@ -155,12 +157,23 @@ def embed_videos(paths: Sequence[str | Path]) -> torch.Tensor:
 # ----------------------------------------------------------------- caches
 
 
+def embed_asset_cached(path: Path) -> torch.Tensor:
+    """Embed one asset, reusing /tmp/contrastral/<sha1>.pt when the bytes match."""
+    cache_file = EMB_CACHE_DIR / f"{hashlib.sha1(path.read_bytes()).hexdigest()}.pt"
+    if cache_file.exists():
+        return torch.load(cache_file, weights_only=True)
+    emb = embed_videos([path])[0] if path.suffix == ".mp4" else embed_images([path])[0]
+    EMB_CACHE_DIR.mkdir(exist_ok=True)
+    torch.save(emb, cache_file)
+    return emb
+
+
 @cache
 def embed_assets() -> torch.Tensor:
     """Embeddings of every asset, images then videos, in disk order."""
     logger.info("building asset index: %d images, %d videos", len(IMAGE_FILES), len(VIDEO_FILES))
     t0 = time.perf_counter()
-    index = torch.cat([embed_images(IMAGE_FILES), embed_videos(VIDEO_FILES)], dim=0)
+    index = torch.stack([embed_asset_cached(f) for f in ALL_FILES])
     logger.info("asset index built in %.1fs", time.perf_counter() - t0)
     return index
 
@@ -260,10 +273,11 @@ def build_ui() -> gr.Blocks:
                 f"embedding per city, rendered as `{CITY_PROMPT.format('...')}`. No training involved - "
                 "just cosine similarity in the shared text/image space."
             )
-            image_in = gr.Image(type="filepath", label="Image")
+            with gr.Row():
+                image_in = gr.Image(type="filepath", label="Image")
+                label_out = gr.Label(num_top_classes=len(CITIES), label="City")
             gr.Examples(EXAMPLE_IMAGES, inputs=image_in, label="Examples")
             cls_btn = gr.Button("Classify", variant="primary")
-            label_out = gr.Label(num_top_classes=len(CITIES), label="City")
             cls_btn.click(classify, inputs=image_in, outputs=label_out)
     return demo
 
