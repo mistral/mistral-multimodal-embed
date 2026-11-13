@@ -250,8 +250,8 @@ def build_ui() -> gr.Blocks:
         with gr.Tab("Text -> image / video retrieval"):
             gr.Markdown(
                 "Text -> image/video **retrieval**: the query is embedded and every "
-                "image and video is ranked by cosine similarity. The first search is "
-                "slow - all image and video embeddings are computed once, then cached."
+                "image and video is ranked by cosine similarity. First search can be "
+                "slow: we load the model and embed all images and videos."
             )
             query = gr.Textbox(
                 label="Search", placeholder="Describe what you are looking for..."
