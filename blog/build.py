@@ -1,5 +1,10 @@
 """Render contrastral.md to a self-contained local preview (index.html, images inlined). Private draft."""
-import base64, re, pathlib, markdown
+
+import base64
+import pathlib
+import re
+
+import markdown
 
 HERE = pathlib.Path(__file__).parent
 src = (HERE / "contrastral.md").read_text()

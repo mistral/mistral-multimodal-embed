@@ -12,7 +12,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "img"
 ORANGE = "#FA500F"
@@ -79,20 +78,37 @@ def draw_chart(
     for y, label in headings:
         ax.text(-68, y, label, ha="left", va="center", fontsize=12.5, weight="bold", color=INK)
         ax.hlines(y + 0.36, -68, 108, color=GRID, lw=0.65, zorder=0)
-    ax.text(-8.5, headings[0][0] if headings else -0.16, "Size", ha="center", va="center",
-            fontsize=9.6, weight="bold", color=MUTED)
+    ax.text(
+        -8.5,
+        headings[0][0] if headings else -0.16,
+        "Size",
+        ha="center",
+        va="center",
+        fontsize=9.6,
+        weight="bold",
+        color=MUTED,
+    )
 
     for y, row, value in bars:
         ours = row["key"] == "ours"
-        ax.text(-18, y, row["label"], ha="right", va="center", fontsize=10.2,
-                weight="bold" if ours else "normal", color=INK)
+        ax.text(
+            -18, y, row["label"], ha="right", va="center", fontsize=10.2, weight="bold" if ours else "normal", color=INK
+        )
         ax.text(-8.5, y, row["size"], ha="center", va="center", fontsize=9.8, color=MUTED)
         if value is None:
             ax.text(1.6, y, "n/a", ha="left", va="center", fontsize=10.2, color=MUTED)
             continue
         ax.barh(y, value, height=0.49, color=ORANGE if ours else GRAY, edgecolor="none", zorder=2)
-        ax.text(value + 1.6, y, f"{value:.1f}", ha="left", va="center", fontsize=10.2,
-                weight="bold" if ours else "normal", color=INK)
+        ax.text(
+            value + 1.6,
+            y,
+            f"{value:.1f}",
+            ha="left",
+            va="center",
+            fontsize=10.2,
+            weight="bold" if ours else "normal",
+            color=INK,
+        )
 
     ax.set_yticks([])
     ax.set_xticks(range(0, 101, 20))
@@ -120,9 +136,11 @@ def main() -> None:
         "xm3600_retrieval.png",
         "Multilingual retrieval",
         "R@1 (%) · mean of both retrieval directions · higher is better ↑",
-        (("All 36 languages", "All 36 languages"),
-         ("Other 35 languages", "Other 35 languages"),
-         ("English", "English")),
+        (
+            ("All 36 languages", "All 36 languages"),
+            ("Other 35 languages", "Other 35 languages"),
+            ("English", "English"),
+        ),
         load_rows("xm3600", ("English", "Other 35 languages", "All 36 languages")),
         6.7,
     )

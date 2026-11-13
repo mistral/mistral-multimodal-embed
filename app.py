@@ -42,8 +42,7 @@ logger = logging.getLogger("contrastral")
 
 # ----------------------------------------------------------------- demo data
 
-CITIES = ["Paris", "Stockholm", "New York", "London", "Bologna",
-          "Rome", "Barcelona", "Madrid", "Copenhagen"]
+CITIES = ["Paris", "Stockholm", "New York", "London", "Bologna", "Rome", "Barcelona", "Madrid", "Copenhagen"]
 CITY_PROMPT = "a photo from {}"
 
 ASSETS = Path(__file__).resolve().parent / "assets"
@@ -85,18 +84,12 @@ def load_model() -> Model:
     dtype = torch.bfloat16 if device == "cuda" else torch.float32
     logger.info("loading model %s on %s (%s)", MODEL_PATH, device, dtype)
     t0 = time.perf_counter()
-    model = (
-        AutoModel.from_pretrained(MODEL_PATH, trust_remote_code=True, dtype=dtype)
-        .eval()
-        .to(device)
-    )
+    model = AutoModel.from_pretrained(MODEL_PATH, trust_remote_code=True, dtype=dtype).eval().to(device)
     m = Model(
         model=model,
         tokenizer=AutoTokenizer.from_pretrained(MODEL_PATH, trust_remote_code=True),
         image_processor=AutoImageProcessor.from_pretrained(MODEL_PATH, trust_remote_code=True),
-        video_processor=AutoImageProcessor.from_pretrained(
-            MODEL_PATH, trust_remote_code=True, size=VIDEO_SIZE
-        ),
+        video_processor=AutoImageProcessor.from_pretrained(MODEL_PATH, trust_remote_code=True, size=VIDEO_SIZE),
         device=device,
         dtype=dtype,
         logit_scale=model.logit_scale.float().exp().item(),
@@ -108,12 +101,8 @@ def load_model() -> Model:
 @torch.inference_mode()
 def embed_texts(texts: Sequence[str], normalize: bool = True) -> torch.Tensor:
     m = load_model()
-    tok = m.tokenizer(
-        texts, padding=True, return_tensors="pt", truncation=True, max_length=MAX_TEXT_TOKENS
-    )
-    feats = m.model.get_text_features(
-        tok.input_ids.to(m.device), tok.attention_mask.to(m.device), normalize=normalize
-    )
+    tok = m.tokenizer(texts, padding=True, return_tensors="pt", truncation=True, max_length=MAX_TEXT_TOKENS)
+    feats = m.model.get_text_features(tok.input_ids.to(m.device), tok.attention_mask.to(m.device), normalize=normalize)
     return feats.float()
 
 
@@ -167,11 +156,7 @@ def embed_videos(paths: Sequence[str | Path]) -> torch.Tensor:
 def embed_asset_cached(path: Path) -> torch.Tensor:
     """Embed one asset, reusing a disk cache when the bytes, model and
     preprocessing all match (so switching MODEL_PATH invalidates it)."""
-    key = hashlib.sha1(
-        path.read_bytes()
-        + MODEL_PATH.encode()
-        + f"|{NUM_FRAMES}|{VIDEO_SIZE}".encode()
-    ).hexdigest()
+    key = hashlib.sha1(path.read_bytes() + MODEL_PATH.encode() + f"|{NUM_FRAMES}|{VIDEO_SIZE}".encode()).hexdigest()
     cache_file = EMB_CACHE_DIR / f"{key}.pt"
     if cache_file.exists():
         logger.info("embedding loaded from disk: %s", path.name)
@@ -219,13 +204,12 @@ def retrieve(query: str) -> list[tuple[str, str]]:
     order = torch.argsort(cos, descending=True)
     logger.info(
         "retrieve %r in %.0fms (top: %s %.3f)",
-        query, (time.perf_counter() - t0) * 1000,
-        ALL_FILES[order[0]].name, cos[order[0]].item(),
+        query,
+        (time.perf_counter() - t0) * 1000,
+        ALL_FILES[order[0]].name,
+        cos[order[0]].item(),
     )
-    return [
-        (str(ALL_FILES[j]), f"{ALL_FILES[j].stem} - {cos[j].item():.3f}")
-        for j in order.tolist()
-    ]
+    return [(str(ALL_FILES[j]), f"{ALL_FILES[j].stem} - {cos[j].item():.3f}") for j in order.tolist()]
 
 
 def reset_gallery() -> tuple[str, list[tuple[str, str]]]:
@@ -248,7 +232,10 @@ def classify(image: str | None) -> dict[str, float]:
     top = int(torch.argmax(probs))
     logger.info(
         "classify %s in %.0fms (top: %s %.1f%%)",
-        source, (time.perf_counter() - t0) * 1000, CITIES[top], 100 * probs[top].item(),
+        source,
+        (time.perf_counter() - t0) * 1000,
+        CITIES[top],
+        100 * probs[top].item(),
     )
     order = torch.argsort(probs, descending=True)
     return {CITIES[i]: probs[i].item() for i in order.tolist()}
@@ -270,16 +257,12 @@ def build_ui() -> gr.Blocks:
                 "gallery is sorted by cosine similarity to it. First search can be "
                 "slow: we load the model and embed all images and videos."
             )
-            query = gr.Textbox(
-                label="Search", placeholder="Describe what you are looking for..."
-            )
+            query = gr.Textbox(label="Search", placeholder="Describe what you are looking for...")
             gr.Examples(EXAMPLE_QUERIES, inputs=query, label="Example queries")
             with gr.Row():
                 btn = gr.Button("Search", variant="primary")
                 reset_btn = gr.Button("Reset")
-            results = gr.Gallery(
-                value=default_gallery(), columns=6, height=560, show_label=False
-            )
+            results = gr.Gallery(value=default_gallery(), columns=6, height=560, show_label=False)
             btn.click(retrieve, inputs=query, outputs=results)
             query.submit(retrieve, inputs=query, outputs=results)
             reset_btn.click(reset_gallery, outputs=[query, results])
