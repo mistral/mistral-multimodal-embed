@@ -106,24 +106,31 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
     rows = panel["models"]
     best = f"{max(row['score'] for row in rows):.1f}"
     width, pad = 0.66, 0.016 * (hi - lo)
+    # Inset the dashed stroke, including its antialiased edge, so the shaded
+    # cap never extends past the full-width solid bar.
+    border_width = 1.0  # points
+    border_inset = (border_width / 72) * (
+        (upper.get_xlim()[1] - upper.get_xlim()[0]) /
+        (upper.get_position().width * fig.get_figwidth())
+    )
     for x, row in enumerate(rows):
         color = row["color"]
         score, neutral = row["score"], row.get("neutral")
         solid_top = neutral if neutral is not None else score
-        lower.bar(x, 20, width=width, color=color, edgecolor="white", linewidth=0.5, zorder=2)
+        lower.bar(x, 20, width=width, color=color, edgecolor="none", zorder=2)
         upper.bar(x, solid_top - lo, bottom=lo, width=width,
-                  color=color, edgecolor="white", linewidth=0.5, zorder=2)
+                  color=color, edgecolor="none", zorder=2)
         if neutral is not None:
             # Reverse the paper chart's fill order: solid neutral, dashed tuned increment.
-            # Fill the tuned cap edge to edge; draw its dashed border separately so the
-            # border stroke does not make the shaded area look narrower than the bar.
+            # Fill the tuned cap edge to edge; inset only its dashed outline.
             cap = (x - width / 2, neutral)
             upper.add_patch(Rectangle(cap, width, score - neutral,
                                       facecolor=to_rgba(color, 0.42), edgecolor=color,
                                       hatch="///", linewidth=0, zorder=3))
-            upper.add_patch(Rectangle(cap, width, score - neutral,
+            upper.add_patch(Rectangle((cap[0] + border_inset, neutral),
+                                      width - 2 * border_inset, score - neutral,
                                       fill=False, edgecolor=color, linestyle="--",
-                                      linewidth=1.0, zorder=4))
+                                      linewidth=border_width, zorder=4))
             paired_label(upper, x, score + pad, neutral, score, best)
         else:
             upper.text(x, score + pad, f"{score:.1f}", ha="center", va="bottom", fontsize=8.5,
