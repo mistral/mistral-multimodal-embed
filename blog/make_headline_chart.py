@@ -16,6 +16,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.offsetbox import AnnotationBbox, HPacker, OffsetImage, TextArea
 from matplotlib.colors import to_rgba
+from matplotlib.patches import Rectangle
 import numpy as np
 from PIL import Image
 
@@ -114,9 +115,15 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
                   color=color, edgecolor="white", linewidth=0.5, zorder=2)
         if neutral is not None:
             # Reverse the paper chart's fill order: solid neutral, dashed tuned increment.
-            upper.bar(x, score - neutral, bottom=neutral, width=width,
-                      facecolor=to_rgba(color, 0.18), edgecolor=color, hatch="///",
-                      linestyle="--", linewidth=1.0, zorder=3)
+            # Fill the tuned cap edge to edge; draw its dashed border separately so the
+            # border stroke does not make the shaded area look narrower than the bar.
+            cap = (x - width / 2, neutral)
+            upper.add_patch(Rectangle(cap, width, score - neutral,
+                                      facecolor=to_rgba(color, 0.18), edgecolor=color,
+                                      hatch="///", linewidth=0, zorder=3))
+            upper.add_patch(Rectangle(cap, width, score - neutral,
+                                      fill=False, edgecolor=color, linestyle="--",
+                                      linewidth=1.0, zorder=4))
             paired_label(upper, x, score + pad, neutral, score, best)
         else:
             upper.text(x, score + pad, f"{score:.1f}", ha="center", va="bottom", fontsize=8.5,
