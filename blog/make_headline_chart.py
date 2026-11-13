@@ -16,7 +16,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.offsetbox import AnnotationBbox, HPacker, OffsetImage, TextArea
 from matplotlib.colors import to_rgba
-from matplotlib.patches import Ellipse, Rectangle
+from matplotlib.patches import Polygon, Rectangle
 import numpy as np
 from PIL import Image
 
@@ -96,8 +96,9 @@ def validate(panels: list[dict]) -> None:
 def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -> None:
     lo, hi = panel["upper_min"], panel["upper_max"]
     # Four fifths of the plotting height displays the score range; one fifth starts at zero.
-    upper = fig.add_axes((left, upper_bottom, 0.43, 0.20))
-    lower = fig.add_axes((left, upper_bottom - 0.065, 0.43, 0.05), sharex=upper)
+    upper_height, lower_height = 0.20, 0.05
+    upper = fig.add_axes((left, upper_bottom, 0.43, upper_height))
+    lower = fig.add_axes((left, upper_bottom - 0.065, 0.43, lower_height), sharex=upper)
     upper.set_ylim(lo, hi)
     lower.set_ylim(0, 20)
     upper.set_xlim(-0.55, 4.55)
@@ -136,17 +137,23 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
             upper.text(x, score + pad, f"{score:.1f}", ha="center", va="bottom", fontsize=8.5,
                        weight="bold" if f"{score:.1f}" == best else "normal", color=INK)
 
-        # Five rounded dents cross each bar at the break. Reuse the same x
-        # positions and match their displayed depth on the two differently
-        # scaled axes, so the upper and lower edges line up.
-        upper_dent_height = 3.0
-        lower_dent_height = upper_dent_height * (0.20 / (hi - lo)) / (0.05 / 20)
-        dent_width = width / 6
-        for dent_x in np.linspace(x - width * 0.39, x + width * 0.39, 5):
-            upper.add_patch(Ellipse((dent_x, lo), width=dent_width, height=upper_dent_height,
-                                    facecolor="white", edgecolor="none", zorder=5))
-            lower.add_patch(Ellipse((dent_x, 20), width=dent_width, height=lower_dent_height,
-                                    facecolor="white", edgecolor="none", zorder=5))
+        # Cut five matching triangular dents into both sides of the break.
+        # Shared x coordinates align every tip, and the depths match on screen
+        # despite the upper and lower axes using different score scales.
+        edges = np.linspace(x - width * 0.47, x + width * 0.47, 6)
+        dent_fraction = 0.05
+        for ax, edge_y, depth, direction in (
+            (upper, lo, dent_fraction * (hi - lo), 1),
+            (lower, 20, dent_fraction * 20 * upper_height / lower_height, -1),
+        ):
+            points = [(edges[0], edge_y)]
+            for start, end in zip(edges[:-1], edges[1:], strict=True):
+                points.append(((start + end) / 2, edge_y + direction * depth))
+                points.append((end, edge_y))
+            outside = edge_y - direction * depth
+            points.extend(((edges[-1], outside), (edges[0], outside)))
+            ax.add_patch(Polygon(points, closed=True, facecolor="white",
+                                 edgecolor="none", zorder=5))
 
         add_logo(lower, row["company"], x)
         name = BAR_NAME[row["key"]]
