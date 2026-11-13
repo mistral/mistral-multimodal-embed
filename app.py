@@ -149,7 +149,7 @@ def embed_videos(paths: Sequence[str | Path]) -> torch.Tensor:
 
 
 @cache
-def get_index() -> torch.Tensor:
+def embed_assets() -> torch.Tensor:
     """Embeddings of every asset, images then videos, in disk order."""
     logger.info("building asset index: %d images, %d videos", len(IMAGE_FILES), len(VIDEO_FILES))
     t0 = time.perf_counter()
@@ -159,7 +159,7 @@ def get_index() -> torch.Tensor:
 
 
 @cache
-def get_city_embs() -> torch.Tensor:
+def embed_cities() -> torch.Tensor:
     return embed_texts([CITY_PROMPT.format(city) for city in CITIES])
 
 
@@ -177,7 +177,7 @@ def retrieve(query: str) -> list:
         gr.Warning("Type a query or pick an example first.")
         return default_gallery()
     t0 = time.perf_counter()
-    cos = embed_texts([query])[0] @ get_index().T
+    cos = embed_texts([query])[0] @ embed_assets().T
     order = torch.argsort(cos, descending=True)
     logger.info(
         "retrieve %r in %.0fms (top: %s %.3f)",
@@ -207,7 +207,7 @@ def classify(file: str | None) -> dict[str, float]:
         emb = embed_videos([file])[0]
     else:
         emb = embed_images([file])[0]
-    cos = emb @ get_city_embs().T
+    cos = emb @ embed_cities().T
     probs = torch.softmax(cos * load_model().logit_scale, dim=-1)
     top = int(torch.argmax(probs))
     logger.info(
