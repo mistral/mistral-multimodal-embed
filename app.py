@@ -1,9 +1,9 @@
 """Contrastral gradio demo — text→image/video retrieval + image classification.
 
 Two tabs:
-  1. Retrieval: text queries against the pre-loaded images and videos
-     (see assets/manifest.json), showing the top-3 matches — images and
-     videos mixed in one ranked gallery.
+  1. Retrieval: a gallery of all pre-loaded images and videos (disk order);
+     typing a query and pressing Search sorts the whole gallery by cosine
+     similarity, Reset restores the disk order.
   2. Classification: zero-shot city classification — every example image and
      video that portrays one of the cities, scored against "a photo from {}".
 
@@ -119,7 +119,7 @@ class Encoder:
 # ----------------------------------------------------------------- demo data
 
 manifest = json.loads((ASSETS / "manifest.json").read_text())
-PRELOADED_QUERIES = manifest["queries"]
+EXAMPLE_QUERIES = manifest["queries"]
 IMAGE_FILES = [ASSETS / m["file"] for m in manifest["images"]]
 VIDEO_FILES = [ASSETS / m["file"] for m in manifest["videos"]]
 _CLS_EXAMPLES = manifest.get("classification_examples", {})
@@ -155,21 +155,36 @@ def get_index() -> dict:
 # ----------------------------------------------------------------- tab 1: retrieval
 
 
-ALL_FILES = IMAGE_FILES + VIDEO_FILES
+ALL_FILES = IMAGE_FILES + VIDEO_FILES  # disk order: images, then videos, alphabetical
+
+
+def default_gallery() -> list:
+    """All assets in disk order, no query."""
+    return [(str(f), f.name) for f in ALL_FILES]
 
 
 def retrieve(query: str) -> list:
-    """Top-3 matches across images and videos, mixed in one ranked list."""
+    """All assets, sorted by cosine similarity to the query."""
+    if not query.strip():
+        gr.Warning("Type a query or pick an example first.")
+        return default_gallery()
     t0 = time.perf_counter()
     idx = get_index()
     q = get_encoder().embed_texts([query])[0]
     scores = np.concatenate([idx["images"] @ q, idx["videos"] @ q])
-    top = np.argsort(-scores)[:3]
+    order = np.argsort(-scores)
     logger.info(
         "retrieve %r in %.0fms (top: %s %.3f)",
-        query, (time.perf_counter() - t0) * 1000, ALL_FILES[top[0]].name, scores[top[0]],
+        query, (time.perf_counter() - t0) * 1000, ALL_FILES[order[0]].name, scores[order[0]],
     )
-    return [(str(ALL_FILES[r]), f"score {scores[r]:.3f}") for r in top]
+    return [
+        (str(ALL_FILES[r]), f"{ALL_FILES[r].name} — {scores[r]:.3f}") for r in order
+    ]
+
+
+def reset_gallery() -> tuple[str, list]:
+    """Clear the query and restore the disk-order gallery."""
+    return "", default_gallery()
 
 
 # ----------------------------------------------------------------- tab 2: classification
@@ -226,18 +241,22 @@ def build_ui() -> gr.Blocks:
             "L2-normalized 1024-d space, so a dot product is a cosine similarity."
         )
         with gr.Tab("Text → image / video retrieval"):
-            query = gr.Dropdown(
-                choices=PRELOADED_QUERIES,
-                value=PRELOADED_QUERIES[0],
-                label="Query (pick a pre-loaded one or type your own)",
-                allow_custom_value=True,
+            query = gr.Textbox(
+                label="Search", placeholder="Describe what you are looking for…"
             )
-            btn = gr.Button("Search", variant="primary")
+            gr.Examples(EXAMPLE_QUERIES, inputs=query, label="Example queries")
+            with gr.Row():
+                btn = gr.Button("Search", variant="primary")
+                reset_btn = gr.Button("Reset")
             results = gr.Gallery(
-                columns=3, height=360, label="top-3 matches (images and videos)"
+                value=default_gallery(),
+                columns=6,
+                height=560,
+                label="images and videos",
+                show_label=False,
             )
             btn.click(retrieve, inputs=query, outputs=results)
-            query.change(retrieve, inputs=query, outputs=results)
+            reset_btn.click(reset_gallery, outputs=[query, results])
         with gr.Tab("Image classification"):
             gr.Markdown(
                 "Zero-shot **city classification**: the image embedding is scored against one text "
@@ -256,7 +275,6 @@ def build_ui() -> gr.Blocks:
             cls_btn = gr.Button("Classify", variant="primary")
             label_out = gr.Label(num_top_classes=len(CITIES), label="City")
             cls_btn.click(classify, inputs=[image_in, video_in], outputs=label_out)
-        demo.load(lambda: retrieve(PRELOADED_QUERIES[0]), outputs=results)
     return demo
 
 
