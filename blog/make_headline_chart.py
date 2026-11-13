@@ -15,6 +15,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.offsetbox import AnnotationBbox, HPacker, OffsetImage, TextArea
+from matplotlib.colors import to_rgba
 import numpy as np
 from PIL import Image
 
@@ -93,13 +94,13 @@ def validate(panels: list[dict]) -> None:
 
 def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -> None:
     lo, hi = panel["upper_min"], panel["upper_max"]
-    # Two thirds of the plotting height displays the score range; one third starts at zero.
+    # Four fifths of the plotting height displays the score range; one fifth starts at zero.
     upper = fig.add_axes((left, upper_bottom, 0.43, 0.20))
-    lower = fig.add_axes((left, upper_bottom - 0.115, 0.43, 0.10), sharex=upper)
+    lower = fig.add_axes((left, upper_bottom - 0.065, 0.43, 0.05), sharex=upper)
     upper.set_ylim(lo, hi)
     lower.set_ylim(0, 20)
     upper.set_xlim(-0.55, 4.55)
-    upper.set_title(f"{panel['title'].title()}, {panel['metric']} (%)", pad=4, fontsize=10.4)
+    upper.set_title(f"{panel['title'].title()}, {panel['metric']} (%)", pad=10, fontsize=10.4)
 
     rows = panel["models"]
     best = f"{max(row['score'] for row in rows):.1f}"
@@ -114,7 +115,8 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
         if neutral is not None:
             # Reverse the paper chart's fill order: solid neutral, dashed tuned increment.
             upper.bar(x, score - neutral, bottom=neutral, width=width,
-                      facecolor="white", edgecolor=color, linestyle="--", linewidth=1.0, zorder=3)
+                      facecolor=to_rgba(color, 0.18), edgecolor=color, hatch="///",
+                      linestyle="--", linewidth=1.0, zorder=3)
             paired_label(upper, x, score + pad, neutral, score, best)
         else:
             upper.text(x, score + pad, f"{score:.1f}", ha="center", va="bottom", fontsize=8.5,
@@ -142,11 +144,7 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
     upper.set_yticks(range(lo, hi + 1, 10))
     lower.set_yticks((0, 10, 20))
 
-    # Retain the original white zigzag cut through the bars and mark the gap on the axis.
-    xs = np.linspace(-0.55, 4.55, 121)
-    yb, amp = lo + 0.035 * (hi - lo), 0.012 * (hi - lo)
-    upper.plot(xs, yb + amp * np.where(np.arange(len(xs)) % 2 == 0, 1, -1),
-               color="white", linewidth=3.2, zorder=4, solid_joinstyle="miter")
+    # Small axis slashes mark the omitted score interval without cutting the bars.
     d = 0.012
     for ax, ys in ((upper, (-d, d)), (lower, (1 - d, 1 + d))):
         ax.plot((-d, d), ys, transform=ax.transAxes, color=MUTED,
@@ -162,9 +160,9 @@ def main() -> None:
         "font.size": 8.5,
         "text.color": INK,
     })
-    fig = plt.figure(figsize=(9.2, 5.7), dpi=180, facecolor="white")
-    for panel, (left, y) in zip(panels, ((0.05, 0.695), (0.55, 0.695),
-                                        (0.05, 0.235), (0.55, 0.235)), strict=True):
+    fig = plt.figure(figsize=(9.2, 5.1), dpi=180, facecolor="white")
+    for panel, (left, y) in zip(panels, ((0.05, 0.71), (0.55, 0.71),
+                                        (0.05, 0.245), (0.55, 0.245)), strict=True):
         draw_panel(fig, panel, left, y)
     output = HERE / "img" / "headline.png"
     fig.savefig(output, dpi=180, facecolor="white", metadata={"Software": "Matplotlib"})
