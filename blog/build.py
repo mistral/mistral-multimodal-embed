@@ -30,6 +30,8 @@ h3{font-size:20px;margin:32px 0 6px}
 figure{margin:28px 0;}
 figure img{width:100%;border:1px solid #eee;border-radius:6px}
 figcaption{font-style:italic;color:#555;font-size:14px;margin-top:6px}
+blockquote{margin:24px 0;padding:14px 18px;background:#f6f6f4;border:1px solid #e3e3e0;border-left:4px solid #fa500f;border-radius:6px;font-size:15px;line-height:1.55;break-inside:avoid;page-break-inside:avoid}
+blockquote p{margin:0}
 mark{background:#ffe58a;padding:0 2px}
 table{border-collapse:collapse;width:100%;margin:32px 0;font-size:15px}
 td,th{border-bottom:1px solid #e5e5e5;padding:8px 10px;text-align:left;vertical-align:top}
