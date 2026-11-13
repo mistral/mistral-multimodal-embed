@@ -10,6 +10,7 @@ Two tabs:
 Run locally:  uv run python app.py   (then open http://localhost:7860)
 """
 
+import getpass
 import hashlib
 import json
 import logging
@@ -38,7 +39,6 @@ from transformers import (
 
 logger = logging.getLogger("contrastral")
 
-torch.set_grad_enabled(False)
 
 # ----------------------------------------------------------------- demo data
 
@@ -47,7 +47,7 @@ CITIES = ["Paris", "Stockholm", "New York", "London", "Bologna",
 CITY_PROMPT = "a photo from {}"
 
 ASSETS = Path(__file__).resolve().parent / "assets"
-EMB_CACHE_DIR = Path("/tmp/contrastral")
+EMB_CACHE_DIR = Path("/tmp/contrastral") / getpass.getuser()
 # TODO: switch back to "mistralai/Contrastral" once the model is public
 MODEL_PATH = "/mnt/vast/shared/umberto.tomasini/model_soup_finalmix_13k_26k_050_050/model_soup_finalmix_13k_26k_050_050"
 
@@ -105,6 +105,7 @@ def load_model() -> Model:
     return m
 
 
+@torch.inference_mode()
 def embed_texts(texts: Sequence[str], normalize: bool = True) -> torch.Tensor:
     m = load_model()
     tok = m.tokenizer(
@@ -123,19 +124,24 @@ def read_image(path: str | Path) -> Image.Image:
 
 def read_frames(path: str | Path) -> list[Image.Image]:
     cap = cv2.VideoCapture(str(path))
-    n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    assert n > 0, f"could not read frame count of {path}"
-    idx = np.linspace(0, n - 1, NUM_FRAMES).round().astype(int).tolist()
-    frames = []
-    for i in idx:
-        cap.set(cv2.CAP_PROP_POS_FRAMES, i)
-        ok, bgr = cap.read()
-        assert ok, f"could not decode frame {i} of {path}"
-        frames.append(Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)))
-    cap.release()
-    return frames
+    try:
+        n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+        if n <= 0:
+            raise RuntimeError(f"could not read frame count of {path}")
+        idx = np.linspace(0, n - 1, NUM_FRAMES).round().astype(int).tolist()
+        frames = []
+        for i in idx:
+            cap.set(cv2.CAP_PROP_POS_FRAMES, i)
+            ok, bgr = cap.read()
+            if not ok:
+                raise RuntimeError(f"could not decode frame {i} of {path}")
+            frames.append(Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)))
+        return frames
+    finally:
+        cap.release()
 
 
+@torch.inference_mode()
 def embed_images(paths: Sequence[str | Path]) -> torch.Tensor:
     m = load_model()
     images = [read_image(p) for p in paths]
@@ -144,6 +150,7 @@ def embed_images(paths: Sequence[str | Path]) -> torch.Tensor:
     return m.model.get_image_features(px).float()
 
 
+@torch.inference_mode()
 def embed_videos(paths: Sequence[str | Path]) -> torch.Tensor:
     m = load_model()
     videos = []
@@ -158,15 +165,23 @@ def embed_videos(paths: Sequence[str | Path]) -> torch.Tensor:
 
 
 def embed_asset_cached(path: Path) -> torch.Tensor:
-    """Embed one asset, reusing /tmp/contrastral/<sha1>.pt when the bytes match."""
-    cache_file = EMB_CACHE_DIR / f"{hashlib.sha1(path.read_bytes()).hexdigest()}.pt"
+    """Embed one asset, reusing a disk cache when the bytes, model and
+    preprocessing all match (so switching MODEL_PATH invalidates it)."""
+    key = hashlib.sha1(
+        path.read_bytes()
+        + MODEL_PATH.encode()
+        + f"|{NUM_FRAMES}|{VIDEO_SIZE}".encode()
+    ).hexdigest()
+    cache_file = EMB_CACHE_DIR / f"{key}.pt"
     if cache_file.exists():
         logger.info("embedding loaded from disk: %s", path.name)
-        return torch.load(cache_file, weights_only=True)
+        return torch.load(cache_file, map_location="cpu", weights_only=True)
     logger.info("embedding computed: %s", path.name)
     emb = embed_videos([path])[0] if path.suffix == ".mp4" else embed_images([path])[0]
-    EMB_CACHE_DIR.mkdir(exist_ok=True)
-    torch.save(emb, cache_file)
+    EMB_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    tmp_file = cache_file.with_suffix(".tmp")
+    torch.save(emb.cpu(), tmp_file)
+    os.replace(tmp_file, cache_file)
     return emb
 
 
@@ -176,6 +191,7 @@ def embed_assets() -> torch.Tensor:
     logger.info("building asset index: %d images, %d videos", len(IMAGE_FILES), len(VIDEO_FILES))
     t0 = time.perf_counter()
     index = torch.stack([embed_asset_cached(f) for f in ALL_FILES])
+    index = index.to("cuda" if torch.cuda.is_available() else "cpu")
     logger.info("asset index built in %.1fs", time.perf_counter() - t0)
     return index
 
@@ -207,7 +223,8 @@ def retrieve(query: str) -> list[tuple[str, str]]:
         ALL_FILES[order[0]].name, cos[order[0]].item(),
     )
     return [
-        (str(ALL_FILES[j]), f"{ALL_FILES[j].stem} - {cos[j].item():.3f}") for j in order
+        (str(ALL_FILES[j]), f"{ALL_FILES[j].stem} - {cos[j].item():.3f}")
+        for j in order.tolist()
     ]
 
 
@@ -261,19 +278,17 @@ def build_ui() -> gr.Blocks:
                 btn = gr.Button("Search", variant="primary")
                 reset_btn = gr.Button("Reset")
             results = gr.Gallery(
-                value=default_gallery(),
-                columns=6,
-                height=560,
-                label="images and videos",
-                show_label=False,
+                value=default_gallery(), columns=6, height=560, show_label=False
             )
             btn.click(retrieve, inputs=query, outputs=results)
+            query.submit(retrieve, inputs=query, outputs=results)
             reset_btn.click(reset_gallery, outputs=[query, results])
         with gr.Tab("City classification"):
             gr.Markdown(
                 "Zero-shot **city classification**: the image embedding is scored against one text "
-                f"embedding per city, rendered as `{CITY_PROMPT.format('...')}`. No training involved - "
-                "just cosine similarity in the shared text/image space."
+                f"embedding per city, rendered as `{CITY_PROMPT.format('...')}`.\n\n"
+                "No training involved - just cosine similarity in the shared text/image space. "
+                "The first click loads the model."
             )
             with gr.Row():
                 with gr.Column():
@@ -291,4 +306,4 @@ if __name__ == "__main__":
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
-    build_ui().launch(server_name="0.0.0.0", show_error=True)
+    build_ui().launch(show_error=True)

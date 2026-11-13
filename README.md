@@ -14,7 +14,7 @@
 
 ## Setup
 
-This repo uses [uv](https://docs.astral.sh/uv/). Python **3.13**.
+This repo uses [uv](https://docs.astral.sh/uv/). Python **3.13+**.
 
 ```bash
 uv sync --extra cpu     # CPU-only torch
@@ -51,8 +51,8 @@ with torch.inference_mode():
     text_features = model.get_text_features(tok.input_ids.to(device), tok.attention_mask.to(device))
 
 # --- images ---
-images = [Image.open("assets/images/image_0.jpg").convert("RGB"),
-          Image.open("assets/images/image_1.jpg").convert("RGB")]
+images = [Image.open("assets/images/image_00.jpg").convert("RGB"),
+          Image.open("assets/images/image_01.jpg").convert("RGB")]
 pixel_values = [p.to(device=device, dtype=dtype) for p in processor(images)["pixel_values"]]
 with torch.inference_mode():
     image_features = model.get_image_features(pixel_values)
@@ -65,7 +65,7 @@ All returned features are L2-normalized float32, so a dot product is a cosine si
 
 ## Demos
 
-- **Gradio app** (`app.py`): run `uv run python app.py` (open http://localhost:7860). Two tabs - text -> image/video retrieval (top-3, mixed gallery) and zero-shot city classification. The model source is the `CONTRASTRAL_MODEL` env var (HF model id or local path). On HF Spaces: create a Gradio-SDK Space with this repo's files and set `CONTRASTRAL_MODEL` (plus `HF_TOKEN` if the model repo is restricted) as Space secrets.
+- **Gradio app** (`app.py`): run `uv run python app.py` (open http://localhost:7860). Two tabs - text -> image/video retrieval (Search sorts the whole gallery by cosine similarity, Reset restores the disk order) and zero-shot city classification.
 - **Notebook** (`example.ipynb`): a walkthrough for Colab or your own infra - embed your own folder of images and videos, then run retrieval and classification.
 
 ## Citation
