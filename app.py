@@ -4,8 +4,8 @@ Two tabs:
   1. Retrieval: a gallery of all pre-loaded images and videos (disk order);
      typing a query and pressing Search sorts the whole gallery by cosine
      similarity, Reset restores the disk order.
-  2. Classification: zero-shot city classification - every example image and
-     video that portrays one of the cities, scored against "a photo from {}".
+  2. Classification: zero-shot city classification - example images are
+     scored against "a photo from {}".
 
 Run locally:  uv run python app.py   (then open http://localhost:7860)
 """
@@ -58,7 +58,7 @@ EXAMPLE_QUERIES = manifest["queries"]
 IMAGE_FILES = [ASSETS / m["file"] for m in manifest["images"]]
 VIDEO_FILES = [ASSETS / m["file"] for m in manifest["videos"]]
 _cls_examples = manifest["classification_examples"]
-EXAMPLE_FILES = [str(ASSETS / f) for f in _cls_examples["images"] + _cls_examples["videos"]]
+EXAMPLE_IMAGES = [str(ASSETS / f) for f in _cls_examples["images"]]
 
 ALL_FILES = IMAGE_FILES + VIDEO_FILES  # disk order: images, then videos, alphabetical
 
@@ -175,7 +175,7 @@ def embed_cities() -> torch.Tensor:
 
 def default_gallery() -> list[tuple[str, str]]:
     """All assets in disk order, no query."""
-    return [(str(f), f.name) for f in ALL_FILES]
+    return [(str(f), f.stem) for f in ALL_FILES]
 
 
 def retrieve(query: str) -> list[tuple[str, str]]:
@@ -192,7 +192,7 @@ def retrieve(query: str) -> list[tuple[str, str]]:
         ALL_FILES[order[0]].name, cos[order[0]].item(),
     )
     return [
-        (str(ALL_FILES[j]), f"{ALL_FILES[j].name} - {cos[j].item():.3f}") for j in order
+        (str(ALL_FILES[j]), f"{ALL_FILES[j].stem} - {cos[j].item():.3f}") for j in order
     ]
 
 
@@ -204,16 +204,13 @@ def reset_gallery() -> tuple[str, list[tuple[str, str]]]:
 # ----------------------------------------------------------------- tab 2: classification
 
 
-def classify(file: str | None) -> dict[str, float]:
-    if file is None:
-        gr.Warning("Upload or pick an example image or video first.")
+def classify(image: str | None) -> dict[str, float]:
+    if image is None:
+        gr.Warning("Upload or pick an example image first.")
         return {}
     t0 = time.perf_counter()
-    source = Path(file).name
-    if source.lower().endswith(".mp4"):
-        emb = embed_videos([file])[0]
-    else:
-        emb = embed_images([file])[0]
+    source = Path(image).name
+    emb = embed_images([image])[0]
     cos = emb @ embed_cities().T
     probs = torch.softmax(cos * load_model().logit_scale, dim=-1)
     top = int(torch.argmax(probs))
@@ -252,17 +249,17 @@ def build_ui() -> gr.Blocks:
             )
             btn.click(retrieve, inputs=query, outputs=results)
             reset_btn.click(reset_gallery, outputs=[query, results])
-        with gr.Tab("Image classification"):
+        with gr.Tab("City classification"):
             gr.Markdown(
                 "Zero-shot **city classification**: the image embedding is scored against one text "
                 f"embedding per city, rendered as `{CITY_PROMPT.format('...')}`. No training involved - "
                 "just cosine similarity in the shared text/image space."
             )
-            file_in = gr.File(file_types=["image", "video"], label="Image or video")
-            gr.Examples(EXAMPLE_FILES, inputs=file_in, label="Examples")
+            image_in = gr.Image(type="filepath", label="Image")
+            gr.Examples(EXAMPLE_IMAGES, inputs=image_in, label="Examples")
             cls_btn = gr.Button("Classify", variant="primary")
             label_out = gr.Label(num_top_classes=len(CITIES), label="City")
-            cls_btn.click(classify, inputs=file_in, outputs=label_out)
+            cls_btn.click(classify, inputs=image_in, outputs=label_out)
     return demo
 
 
