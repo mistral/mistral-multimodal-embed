@@ -146,11 +146,11 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
                        path_effects=[path_effects.withStroke(linewidth=0.4, foreground=INK)]
                        if is_best else [])
 
-        # Four separate, deep triangular cutouts remain visible in the PDF.
+        # Six smaller triangular cutouts mark the break without dominating the bars.
         # Shared x coordinates align every tip on the two sides of the break.
-        centers = np.linspace(x - width * 0.34, x + width * 0.34, 4)
-        half_base = width * 0.10
-        dent_fraction = 0.085
+        centers = np.linspace(x - width * 0.39, x + width * 0.39, 6)
+        half_base = width * 0.065
+        dent_fraction = 0.06
         for ax, edge_y, depth, direction in (
             (upper, lo, dent_fraction * (hi - lo), 1),
             (lower, 20, dent_fraction * 20 * upper_height / lower_height, -1),
