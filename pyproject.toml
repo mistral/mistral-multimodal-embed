@@ -18,8 +18,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-cpu = ["torch>=2.11"]
-cu130 = ["torch>=2.11"]
+cpu = ["torch>=2.11", "torchvision>=0.26"]
+cu130 = ["torch>=2.11", "torchvision>=0.26"]
 dev = ["pytest>=8.0", "ruff>=0.7"]
 
 # torch accelerator is chosen by extra: `uv sync --extra cpu` or `uv sync --extra cu130`
@@ -35,6 +35,10 @@ conflicts = [
 
 [tool.uv.sources]
 torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu130", extra = "cu130" },
+]
+torchvision = [
     { index = "pytorch-cpu", extra = "cpu" },
     { index = "pytorch-cu130", extra = "cu130" },
 ]
