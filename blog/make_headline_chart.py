@@ -16,7 +16,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.offsetbox import AnnotationBbox, HPacker, OffsetImage, TextArea
 from matplotlib.colors import to_rgba
-from matplotlib.patches import Rectangle
+from matplotlib.patches import Ellipse, Rectangle
 import numpy as np
 from PIL import Image
 
@@ -128,6 +128,13 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
         else:
             upper.text(x, score + pad, f"{score:.1f}", ha="center", va="bottom", fontsize=8.5,
                        weight="bold" if f"{score:.1f}" == best else "normal", color=INK)
+
+        # A single rounded dent on each facing edge makes the break visible on
+        # every bar, without the earlier row of small triangular cuts.
+        upper.add_patch(Ellipse((x, lo), width=width * 0.32, height=2.0,
+                                facecolor="white", edgecolor="none", zorder=5))
+        lower.add_patch(Ellipse((x, 20), width=width * 0.32, height=2.6,
+                                facecolor="white", edgecolor="none", zorder=5))
 
         add_logo(lower, row["company"], x)
         name = BAR_NAME[row["key"]]
