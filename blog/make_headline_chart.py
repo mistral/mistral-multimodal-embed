@@ -14,9 +14,11 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.patheffects as path_effects
 from matplotlib.offsetbox import AnnotationBbox, HPacker, OffsetImage, TextArea
 from matplotlib.colors import to_rgba
 from matplotlib.patches import Polygon, Rectangle
+from matplotlib.transforms import Bbox
 import numpy as np
 from PIL import Image
 
@@ -65,9 +67,11 @@ def paired_label(ax: plt.Axes, x: float, y: float, neutral: float, tuned: float,
     """Preserve the paper chart's neutral/tuned label, bolding only the best value."""
     def part(value: float, suffix: str = "") -> TextArea:
         shown = f"{value:.1f}"
+        is_best = shown == best
         return TextArea(shown + suffix, textprops={
-            "fontsize": 8.0, "color": INK,
-            "fontweight": "bold" if shown == best else "normal",
+            "fontsize": 11.0, "color": INK,
+            "fontweight": "bold" if is_best else "normal",
+            "path_effects": [path_effects.withStroke(linewidth=0.4, foreground=INK)] if is_best else [],
         })
 
     packed = HPacker(children=[part(neutral, "/"), part(tuned)], pad=0, sep=0, align="baseline")
@@ -107,13 +111,6 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
     rows = panel["models"]
     best = f"{max(row['score'] for row in rows):.1f}"
     width, pad = 0.66, 0.016 * (hi - lo)
-    # Inset the dashed stroke, including its antialiased edge, so the shaded
-    # cap never extends past the full-width solid bar.
-    border_width = 1.0  # points
-    border_inset = (border_width / 72) * (
-        (upper.get_xlim()[1] - upper.get_xlim()[0]) /
-        (upper.get_position().width * fig.get_figwidth())
-    )
     for x, row in enumerate(rows):
         color = row["color"]
         score, neutral = row["score"], row.get("neutral")
@@ -123,37 +120,52 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
                   color=color, edgecolor="none", zorder=2)
         if neutral is not None:
             # Reverse the paper chart's fill order: solid neutral, dashed tuned increment.
-            # Fill the tuned cap edge to edge; inset only its dashed outline.
+            # Clip the dashed stroke to the solid bar's raster bounds so its
+            # visible side edges follow the full-width fill exactly.
             cap = (x - width / 2, neutral)
-            upper.add_patch(Rectangle(cap, width, score - neutral,
-                                      facecolor=to_rgba(color, 0.42), edgecolor=color,
-                                      hatch="///", linewidth=0, zorder=3))
-            upper.add_patch(Rectangle((cap[0] + border_inset, neutral),
-                                      width - 2 * border_inset, score - neutral,
-                                      fill=False, edgecolor=color, linestyle="--",
-                                      linewidth=border_width, zorder=4))
+            cap_fill = Rectangle(cap, width, score - neutral,
+                                 facecolor=to_rgba(color, 0.42), edgecolor=color,
+                                 hatch="///", linewidth=0, zorder=3)
+            upper.add_patch(cap_fill)
+            cap_border = Rectangle(cap, width, score - neutral,
+                                   fill=False, edgecolor=color, linestyle="--",
+                                   linewidth=1.2, zorder=4)
+            upper.add_patch(cap_border)
+            left_px, right_px = upper.transData.transform(
+                ((cap[0], neutral), (cap[0] + width, neutral))
+            )[:, 0]
+            cap_border.set_clip_box(Bbox.from_extents(
+                np.ceil(left_px - 0.5), upper.bbox.y0,
+                np.ceil(right_px - 0.5), upper.bbox.y1,
+            ))
             paired_label(upper, x, score + pad, neutral, score, best)
         else:
-            upper.text(x, score + pad, f"{score:.1f}", ha="center", va="bottom", fontsize=8.5,
-                       weight="bold" if f"{score:.1f}" == best else "normal", color=INK)
+            is_best = f"{score:.1f}" == best
+            upper.text(x, score + pad, f"{score:.1f}", ha="center", va="bottom", fontsize=11.5,
+                       weight="bold" if is_best else "normal", color=INK,
+                       path_effects=[path_effects.withStroke(linewidth=0.4, foreground=INK)]
+                       if is_best else [])
 
-        # Cut five matching triangular dents into both sides of the break.
-        # Shared x coordinates align every tip, and the depths match on screen
-        # despite the upper and lower axes using different score scales.
-        edges = np.linspace(x - width * 0.47, x + width * 0.47, 6)
-        dent_fraction = 0.05
+        # Four separate, deep triangular cutouts remain visible in the PDF.
+        # Shared x coordinates align every tip on the two sides of the break.
+        centers = np.linspace(x - width * 0.34, x + width * 0.34, 4)
+        half_base = width * 0.10
+        dent_fraction = 0.085
         for ax, edge_y, depth, direction in (
             (upper, lo, dent_fraction * (hi - lo), 1),
             (lower, 20, dent_fraction * 20 * upper_height / lower_height, -1),
         ):
-            points = [(edges[0], edge_y)]
-            for start, end in zip(edges[:-1], edges[1:], strict=True):
-                points.append(((start + end) / 2, edge_y + direction * depth))
-                points.append((end, edge_y))
             outside = edge_y - direction * depth
-            points.extend(((edges[-1], outside), (edges[0], outside)))
-            ax.add_patch(Polygon(points, closed=True, facecolor="white",
-                                 edgecolor="none", zorder=5))
+            for center in centers:
+                points = [
+                    (center - half_base, edge_y),
+                    (center, edge_y + direction * depth),
+                    (center + half_base, edge_y),
+                    (center + half_base, outside),
+                    (center - half_base, outside),
+                ]
+                ax.add_patch(Polygon(points, closed=True, facecolor="white",
+                                     edgecolor="none", zorder=5))
 
         add_logo(lower, row["company"], x)
         name = BAR_NAME[row["key"]]
