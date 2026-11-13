@@ -4,7 +4,7 @@
 
 ## Charts
 
-The five-company headline chart is generated from [headline_data.json](headline_data.json), a snapshot of the paper’s generated evaluation results. It selects the best-scoring model from each company separately for each task group. Regenerate it with:
+The five-company headline chart adapts the paper’s `figures/scripts/headline.py` layout, including its logos and model labels. It reads [headline_data.json](headline_data.json), a snapshot of the generated evaluation results, and selects the best-scoring model from each company separately for each task group. Regenerate it with:
 
 ```bash
 uvx --with matplotlib python blog/make_headline_chart.py
