@@ -20,6 +20,9 @@ import time
 from pathlib import Path
 
 import cv2
+
+os.environ["GRADIO_ANALYTICS_ENABLED"] = "False"  # disable gradio telemetry
+
 import gradio as gr
 import numpy as np
 import torch
