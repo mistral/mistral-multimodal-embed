@@ -45,11 +45,17 @@ We compared Contrastral with 14 open-weight encoders from Meta, Google, NVIDIA a
 zero-shot protocol: 37 benchmarks covering image retrieval, image classification, video retrieval and video
 classification, each evaluated at the best over several input resolutions and transforms.
 
+Here is how to read the plots. **R@1 (recall at rank 1)** is the percentage of searches whose first
+result is relevant; we average it over text-to-image/video and image/video-to-text searches.
+**Top-1 accuracy** is the percentage of images or videos whose highest-scoring class is correct.
+The four-panel plots average scores across the benchmarks in each task group. PA-100K, a multi-label
+image benchmark, uses mean average precision (mAP) instead of top-1 accuracy.
+
 Contrastral has 1.24B parameters: a 409M vision transformer, a 50M spatio-temporal encoder for video and a
 783M text encoder. No smaller open model scores higher on both image and video retrieval and classification. Among larger
 models, only Qwen3-VL-Embedding (8B in retrieval, 2B and 8B in video classification) and PE-Core-G (image classification) score higher.
 
-![Score vs model size. The dashed line traces the Pareto front. Each point is the best-over-resolutions average over the benchmarks of that group. Higher is better.](img/larger_models.png)
+![Mean retrieval R@1 or classification top-1 accuracy versus model size. Each point averages the benchmarks in its task group at their best tested resolution and transform; PA-100K uses mAP. The dashed line traces the Pareto front. Higher is better.](img/larger_models.png)
 
 ## Built for real collections
 
@@ -60,16 +66,16 @@ dual encoders truncate text at 32–77 tokens, which can cut the very detail a q
 tower has no fixed context limit. Across the long-context retrieval suite, it has the highest mean R@1
 among models up to 4B parameters (71.2).
 
-![Four-benchmark mean for models with a full-suite score up to 4B parameters, over DOCCI (images), ActivityNet, PVD and DiDeMo (videos). R@1 averages both retrieval directions at each model's best resolution and transform; size is total parameters. Higher is better.](img/long_context_retrieval.png)
+![Mean R@1 over DOCCI (images), ActivityNet, PVD and DiDeMo (videos) for models up to 4B parameters with a full-suite score. R@1 is the percentage of searches whose first result is relevant, averaged over both retrieval directions at each model's best resolution and transform. Size is total parameters; higher is better.](img/long_context_retrieval.png)
 
 ### Multilingual retrieval
 
 The text tower is also multilingual. On XM3600, which pairs images with captions in 36 languages, Contrastral
-reaches 59.7 R@1 averaged over all languages, ahead of every model up to 4B parameters, and its accuracy in
-the 35 non-English languages is on par with English (59.7 vs 57.8). Several English-centric baselines drop
+reaches 59.7 R@1 averaged over all languages, ahead of every model up to 4B parameters. Its retrieval
+score in the 35 non-English languages is on par with English (59.7 vs 57.8). Several English-centric baselines drop
 from above 55 R@1 in English to below 15 in the other languages.
 
-![XM3600 image–text retrieval in English, the other 35 languages, and all 36 languages. Horizontal bars compare Contrastral with selected models up to 4B parameters; size is total parameters, and R@1 is the mean of both retrieval directions at each model's best input resolution and transform. Qwen3-VL-Embedding-2B uses tuned instructions. Higher is better.](img/xm3600_retrieval.png)
+![XM3600 image–text retrieval in English, the other 35 languages, and all 36 languages. R@1 is the percentage of searches whose first result is relevant, averaged over both directions at each model's best input resolution and transform. Bars compare Contrastral with selected models up to 4B parameters; size is total parameters. Qwen3-VL-Embedding-2B uses tuned instructions. Higher is better.](img/xm3600_retrieval.png)
 
 ### Any resolution
 
@@ -77,15 +83,15 @@ Contrastral's vision transformer reads each image at its own size and aspect rat
 into a fixed square. Its scores stay flat from 224 to 1036 px, and it leads image and video retrieval at every
 resolution we tested, while several baselines lose accuracy at high or low resolutions.
 
-![Score vs input resolution (224, 336, 672 and 1036 px) for Contrastral and, for each company, the models up to 4B parameters that are the best of their company in at least one task. Higher is better.](img/resolution_robustness.png)
+![Mean retrieval R@1 or classification top-1 accuracy versus input resolution (224, 336, 672 and 1036 px); PA-100K uses mAP. The plot shows Contrastral and, for each company, its models up to 4B parameters that are its best in at least one task group. Higher is better.](img/resolution_robustness.png)
 
 ### Fast inference
 
 For a search system, embedding quality is only half the story: every item in a collection has to be encoded,
 and every query has to come back quickly. We timed every model under one protocol, on a single H200 GPU in
-bf16 with `torch.compile`, at 448 px. In all four task groups, no model is both faster and more accurate.
+bf16 with `torch.compile`, at 448 px. In all four task groups, no model is both faster and higher-scoring.
 
-![Score vs batch-1 encoding latency for models up to 4B parameters at 448 px on one H200 (videos: 16 frames; log scale; lower latency is better). The dashed line marks the Pareto front.](img/accuracy_vs_latency_grid_448.png)
+![Mean retrieval R@1 or classification top-1 accuracy versus batch-1 encoding latency for models up to 4B parameters at 448 px on one H200; PA-100K uses mAP. Videos use 16 frames. Latency is on a log scale; lower is better. The dashed line marks the Pareto front.](img/accuracy_vs_latency_grid_448.png)
 
 ## Key technical contributions
 
