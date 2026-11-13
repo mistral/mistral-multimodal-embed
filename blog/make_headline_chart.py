@@ -57,9 +57,9 @@ def logo(company: str) -> np.ndarray:
 
 
 def add_logo(ax: plt.Axes, company: str, x: float) -> None:
-    image = OffsetImage(logo(company), zoom=0.030)
+    image = OffsetImage(logo(company), zoom=0.040)
     ax.add_artist(AnnotationBbox(image, (x, 0), xycoords=("data", "axes fraction"),
-                                 xybox=(0, -11), boxcoords="offset points", frameon=False,
+                                 xybox=(0, -9), boxcoords="offset points", frameon=False,
                                  pad=0, annotation_clip=False, zorder=5))
 
 
@@ -102,11 +102,11 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
     # Four fifths of the plotting height displays the score range; one fifth starts at zero.
     upper_height, lower_height = 0.20, 0.05
     upper = fig.add_axes((left, upper_bottom, 0.43, upper_height))
-    lower = fig.add_axes((left, upper_bottom - 0.065, 0.43, lower_height), sharex=upper)
+    lower = fig.add_axes((left, upper_bottom - 0.070, 0.43, lower_height), sharex=upper)
     upper.set_ylim(lo, hi)
     lower.set_ylim(0, 20)
     upper.set_xlim(-0.55, 4.55)
-    upper.set_title(f"{panel['title'].title()}, {panel['metric']} (%)", pad=10, fontsize=10.4)
+    upper.set_title(f"{panel['title'].title()}, {panel['metric']} (%)", pad=13, fontsize=14.0)
 
     rows = panel["models"]
     best = f"{max(row['score'] for row in rows):.1f}"
@@ -146,11 +146,11 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
                        path_effects=[path_effects.withStroke(linewidth=0.4, foreground=INK)]
                        if is_best else [])
 
-        # Six smaller triangular cutouts mark the break without dominating the bars.
+        # Eight fine triangular cutouts mark the break without dominating the bars.
         # Shared x coordinates align every tip on the two sides of the break.
-        centers = np.linspace(x - width * 0.39, x + width * 0.39, 6)
-        half_base = width * 0.065
-        dent_fraction = 0.06
+        centers = np.linspace(x - width * 0.42, x + width * 0.42, 8)
+        half_base = width * 0.04
+        dent_fraction = 0.035
         for ax, edge_y, depth, direction in (
             (upper, lo, dent_fraction * (hi - lo), 1),
             (lower, 20, dent_fraction * 20 * upper_height / lower_height, -1),
@@ -170,18 +170,18 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
         add_logo(lower, row["company"], x)
         name = BAR_NAME[row["key"]]
         lower.annotate(name, (x, 0), xycoords=("data", "axes fraction"), xytext=(0, -21),
-                       textcoords="offset points", ha="center", va="top", fontsize=7.0,
+                       textcoords="offset points", ha="center", va="top", fontsize=8.0,
                        color=TEXT_COLOR.get(row["key"], color), fontweight="bold",
                        linespacing=0.9, annotation_clip=False)
         n_lines = name.count("\n") + 1
         lower.annotate(f"({row['size']})", (x, 0), xycoords=("data", "axes fraction"),
-                       xytext=(0, -21 - n_lines * 7.0 * 0.9 - 1), textcoords="offset points",
-                       ha="center", va="top", fontsize=6.6, color=INK, annotation_clip=False)
+                       xytext=(0, -21 - n_lines * 8.0 * 0.9 - 1), textcoords="offset points",
+                       ha="center", va="top", fontsize=7.3, color=INK, annotation_clip=False)
 
     for ax in (upper, lower):
         ax.set_xticks([])
         ax.grid(False)
-        ax.tick_params(axis="y", labelsize=7.4, colors=MUTED, length=2.5, pad=3)
+        ax.tick_params(axis="y", labelsize=9.4, colors=MUTED, length=2.5, pad=3)
         for side in ("top", "right", "bottom"):
             ax.spines[side].set_visible(False)
         ax.spines["left"].set_color(MUTED)
