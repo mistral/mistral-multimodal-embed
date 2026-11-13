@@ -16,7 +16,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.patheffects as path_effects
 from matplotlib.offsetbox import AnnotationBbox, HPacker, OffsetImage, TextArea
-from matplotlib.colors import to_rgba
 from matplotlib.patches import Polygon, Rectangle
 from matplotlib.transforms import Bbox
 import numpy as np
@@ -125,7 +124,7 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
             # visible side edges follow the full-width fill exactly.
             cap = (x - width / 2, neutral)
             cap_fill = Rectangle(cap, width, score - neutral,
-                                 facecolor=to_rgba(color, 0.42), edgecolor=color,
+                                 facecolor="white", edgecolor=color,
                                  hatch="///", linewidth=0, zorder=3)
             upper.add_patch(cap_fill)
             cap_border = Rectangle(cap, width, score - neutral,
