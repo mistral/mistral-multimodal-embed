@@ -1,10 +1,10 @@
-"""Contrastral gradio demo — text→image/video retrieval + image classification.
+"""Contrastral gradio demo - text->image/video retrieval + image classification.
 
 Two tabs:
   1. Retrieval: a gallery of all pre-loaded images and videos (disk order);
      typing a query and pressing Search sorts the whole gallery by cosine
      similarity, Reset restores the disk order.
-  2. Classification: zero-shot city classification — every example image and
+  2. Classification: zero-shot city classification - every example image and
      video that portrays one of the cities, scored against "a photo from {}".
 
 Run locally:  uv run python app.py   (then open http://localhost:7860)
@@ -26,7 +26,14 @@ import gradio as gr
 import numpy as np
 import torch
 from PIL import Image
-from transformers import AutoImageProcessor, AutoModel, AutoTokenizer
+from transformers import (
+    AutoImageProcessor,
+    AutoModel,
+    AutoTokenizer,
+    BaseImageProcessor,
+    PreTrainedModel,
+    PreTrainedTokenizerBase,
+)
 
 logger = logging.getLogger("contrastral")
 
@@ -61,10 +68,10 @@ ALL_FILES = IMAGE_FILES + VIDEO_FILES  # disk order: images, then videos, alphab
 
 @dataclass(frozen=True)
 class Model:
-    model: AutoModel
-    tokenizer: AutoTokenizer
-    image_processor: AutoImageProcessor
-    video_processor: AutoImageProcessor
+    model: PreTrainedModel
+    tokenizer: PreTrainedTokenizerBase
+    image_processor: BaseImageProcessor
+    video_processor: BaseImageProcessor
     device: str
     dtype: torch.dtype
     logit_scale: float
@@ -166,12 +173,12 @@ def embed_cities() -> torch.Tensor:
 # ----------------------------------------------------------------- tab 1: retrieval
 
 
-def default_gallery() -> list:
+def default_gallery() -> list[tuple[str, str]]:
     """All assets in disk order, no query."""
     return [(str(f), f.name) for f in ALL_FILES]
 
 
-def retrieve(query: str) -> list:
+def retrieve(query: str) -> list[tuple[str, str]]:
     """All assets, sorted by cosine similarity to the query."""
     if not query.strip():
         gr.Warning("Type a query or pick an example first.")
@@ -185,11 +192,11 @@ def retrieve(query: str) -> list:
         ALL_FILES[order[0]].name, cos[order[0]].item(),
     )
     return [
-        (str(ALL_FILES[j]), f"{ALL_FILES[j].name} — {cos[j].item():.3f}") for j in order
+        (str(ALL_FILES[j]), f"{ALL_FILES[j].name} - {cos[j].item():.3f}") for j in order
     ]
 
 
-def reset_gallery() -> tuple[str, list]:
+def reset_gallery() -> tuple[str, list[tuple[str, str]]]:
     """Clear the query and restore the disk-order gallery."""
     return "", default_gallery()
 
@@ -224,13 +231,13 @@ def classify(file: str | None) -> dict[str, float]:
 def build_ui() -> gr.Blocks:
     with gr.Blocks(title="Contrastral demo") as demo:
         gr.Markdown(
-            "# Contrastral — one embedding space for text, images and videos\n"
-            "A video–text–image contrastive dual encoder: all inputs map to a shared, "
+            "# Contrastral - one embedding space for text, images and videos\n"
+            "A video-text-image contrastive dual encoder: all inputs map to a shared, "
             "L2-normalized 1024-d space, so a dot product is a cosine similarity."
         )
-        with gr.Tab("Text → image / video retrieval"):
+        with gr.Tab("Text -> image / video retrieval"):
             query = gr.Textbox(
-                label="Search", placeholder="Describe what you are looking for…"
+                label="Search", placeholder="Describe what you are looking for..."
             )
             gr.Examples(EXAMPLE_QUERIES, inputs=query, label="Example queries")
             with gr.Row():
@@ -248,7 +255,7 @@ def build_ui() -> gr.Blocks:
         with gr.Tab("Image classification"):
             gr.Markdown(
                 "Zero-shot **city classification**: the image embedding is scored against one text "
-                f"embedding per city, rendered as `{CITY_PROMPT.format('…')}`. No training involved — "
+                f"embedding per city, rendered as `{CITY_PROMPT.format('...')}`. No training involved - "
                 "just cosine similarity in the shared text/image space."
             )
             file_in = gr.File(file_types=["image", "video"], label="Image or video")

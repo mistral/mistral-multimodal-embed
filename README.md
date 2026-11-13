@@ -1,6 +1,6 @@
 # Contrastral
 
-**One embedding space for text, images and videos** — a contrastive dual encoder that maps all three modalities into a shared, L2-normalized 1024-d space, so a dot product between any two embeddings is their cosine similarity. Use it for text↔video/image retrieval, zero-shot video and image classification, and similarity search.
+**One embedding space for text, images and videos** - a contrastive dual encoder that maps all three modalities into a shared, L2-normalized 1024-d space, so a dot product between any two embeddings is their cosine similarity. Use it for text<->video/image retrieval, zero-shot video and image classification, and similarity search.
 
 <p align="center">
   <img src="assets/pull_figure.png" alt="Contrastral pull figure" width="800">
@@ -8,9 +8,9 @@
 
 ## Links
 
-- 📝 **Blog post**: [TODO — coming soon]()
+- 📝 **Blog post**: [TODO - coming soon]()
 - 🤗 **Code & weights on Hugging Face**: [mistralai/Contrastral](https://huggingface.co/mistralai/Contrastral)
-- 📄 **Paper (arXiv)**: [TODO — arXiv link coming soon]()
+- 📄 **Paper (arXiv)**: [TODO - arXiv link coming soon]()
 
 ## Setup
 
@@ -61,12 +61,12 @@ with torch.inference_mode():
 print(image_features @ text_features.T)  # (2, 2): images x texts
 ```
 
-All returned features are L2-normalized float32, so a dot product is a cosine similarity. For zero-shot classification, render each class with several prompt templates ("a photo of a {}", "a drawing of a {}", …), average the **unnormalized** text embeddings per class, then L2-normalize once — see the demo notebook.
+All returned features are L2-normalized float32, so a dot product is a cosine similarity. For zero-shot classification, render each class with several prompt templates ("a photo of a {}", "a drawing of a {}", ...), average the **unnormalized** text embeddings per class, then L2-normalize once - see the demo notebook.
 
 ## Demos
 
-- **Gradio app** (`app.py`): run `uv run python app.py` (open http://localhost:7860). Two tabs — text → image/video retrieval (top-3, mixed gallery) and zero-shot city classification. The model source is the `CONTRASTRAL_MODEL` env var (HF model id or local path). On HF Spaces: create a Gradio-SDK Space with this repo's files and set `CONTRASTRAL_MODEL` (plus `HF_TOKEN` if the model repo is restricted) as Space secrets.
-- **Notebook** (`example.ipynb`): a walkthrough for Colab or your own infra — embed your own folder of images and videos, then run retrieval and classification.
+- **Gradio app** (`app.py`): run `uv run python app.py` (open http://localhost:7860). Two tabs - text -> image/video retrieval (top-3, mixed gallery) and zero-shot city classification. The model source is the `CONTRASTRAL_MODEL` env var (HF model id or local path). On HF Spaces: create a Gradio-SDK Space with this repo's files and set `CONTRASTRAL_MODEL` (plus `HF_TOKEN` if the model repo is restricted) as Space secrets.
+- **Notebook** (`example.ipynb`): a walkthrough for Colab or your own infra - embed your own folder of images and videos, then run retrieval and classification.
 
 ## Citation
 
@@ -81,14 +81,14 @@ All returned features are L2-normalized float32, so a dot product is a cosine si
 
 ## License
 
-TODO — pick before release.
+TODO - pick before release.
 
 ## Repository policy
 
-- **Goal** — this repository accompanies the Contrastral model release: inference examples, demos (gradio app, notebook), and assets. It is the public surface for trying the model, not a framework.
-- **Contributions** — issues are welcome. Small PRs (docs, examples, bug fixes) are accepted and reviewed by the maintainers; model weights and training code are not part of this repository.
-- **Maintenance level** — best-effort by the Contrastral team. Security issues and CVE-relevant bugs are prioritized; there is no SLA on feature work or model changes.
-- **Abandonment** — if the repo becomes unmaintained, it will be archived per Mistral's open-source policy (unfixed CVEs older than a month trigger archival).
+- **Goal** - this repository accompanies the Contrastral model release: inference examples, demos (gradio app, notebook), and assets. It is the public surface for trying the model, not a framework.
+- **Contributions** - issues are welcome. Small PRs (docs, examples, bug fixes) are accepted and reviewed by the maintainers; model weights and training code are not part of this repository.
+- **Maintenance level** - best-effort by the Contrastral team. Security issues and CVE-relevant bugs are prioritized; there is no SLA on feature work or model changes.
+- **Abandonment** - if the repo becomes unmaintained, it will be archived per Mistral's open-source policy (unfixed CVEs older than a month trigger archival).
 
 > Status: this release is pending validation through Mistral's [Open-Source Release Process (RFC-611)](https://app.notion.com/p/mistralai/Open-Source-Release-Process-at-Mistral-3c76ba59a7fe8145b929c651f1b5ad53). Do not announce publicly before the RFC is validated and the license is set.
 

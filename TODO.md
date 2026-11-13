@@ -1,10 +1,10 @@
-# TODO — before making the repo public
+# TODO - before making the repo public
 
 ## Naming
 
-- [ ] Reviewer pass on the new assets for identifiable content (Claude-vision flags: image_0 billboard faces, image_9 partial head bottom-right, image_10 two foreground tourists, image_22 beach crowd + partial limb, video_0 distant spectators) — crop or drop any that are uncomfortable before publishing
+- [ ] Reviewer pass on the new assets for identifiable content (Claude-vision flags: image_0 billboard faces, image_9 partial head bottom-right, image_10 two foreground tourists, image_22 beach crowd + partial limb, video_0 distant spectators) - crop or drop any that are uncomfortable before publishing
 
-- [ ] **Confirm "Contrastral" as the official name** (repo, HF model id, paper, blog post) — all references use "Contrastral" today; align the HF repo id and paper title if the final name differs
+- [ ] **Confirm "Contrastral" as the official name** (repo, HF model id, paper, blog post) - all references use "Contrastral" today; align the HF repo id and paper title if the final name differs
 
 ## Content
 
@@ -17,7 +17,7 @@
 
 ## Release process (RFC-611)
 
-- [ ] RFC validated: https://app.notion.com/p/4146ba59a7fe81d28f9aceb0697be300 — needs the three sponsors (Product / OSS committee / maintainer) and Director-level sign-off
+- [ ] RFC validated: https://app.notion.com/p/4146ba59a7fe81d28f9aceb0697be300 - needs the three sponsors (Product / OSS committee / maintainer) and Director-level sign-off
 - [ ] Announce in `#product-open-source` after validation
 
 ## Pre-publication cleanup
