@@ -119,7 +119,7 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
             # border stroke does not make the shaded area look narrower than the bar.
             cap = (x - width / 2, neutral)
             upper.add_patch(Rectangle(cap, width, score - neutral,
-                                      facecolor=to_rgba(color, 0.18), edgecolor=color,
+                                      facecolor=to_rgba(color, 0.42), edgecolor=color,
                                       hatch="///", linewidth=0, zorder=3))
             upper.add_patch(Rectangle(cap, width, score - neutral,
                                       fill=False, edgecolor=color, linestyle="--",
@@ -129,12 +129,17 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
             upper.text(x, score + pad, f"{score:.1f}", ha="center", va="bottom", fontsize=8.5,
                        weight="bold" if f"{score:.1f}" == best else "normal", color=INK)
 
-        # A single rounded dent on each facing edge makes the break visible on
-        # every bar, without the earlier row of small triangular cuts.
-        upper.add_patch(Ellipse((x, lo), width=width * 0.32, height=2.0,
-                                facecolor="white", edgecolor="none", zorder=5))
-        lower.add_patch(Ellipse((x, 20), width=width * 0.32, height=2.6,
-                                facecolor="white", edgecolor="none", zorder=5))
+        # Five rounded dents cross each bar at the break. Reuse the same x
+        # positions and match their displayed depth on the two differently
+        # scaled axes, so the upper and lower edges line up.
+        upper_dent_height = 3.0
+        lower_dent_height = upper_dent_height * (0.20 / (hi - lo)) / (0.05 / 20)
+        dent_width = width / 6
+        for dent_x in np.linspace(x - width * 0.39, x + width * 0.39, 5):
+            upper.add_patch(Ellipse((dent_x, lo), width=dent_width, height=upper_dent_height,
+                                    facecolor="white", edgecolor="none", zorder=5))
+            lower.add_patch(Ellipse((dent_x, 20), width=dent_width, height=lower_dent_height,
+                                    facecolor="white", edgecolor="none", zorder=5))
 
         add_logo(lower, row["company"], x)
         name = BAR_NAME[row["key"]]
