@@ -59,7 +59,7 @@ def logo(company: str) -> np.ndarray:
 def add_logo(ax: plt.Axes, company: str, x: float) -> None:
     image = OffsetImage(logo(company), zoom=0.040)
     ax.add_artist(AnnotationBbox(image, (x, 0), xycoords=("data", "axes fraction"),
-                                 xybox=(0, -9), boxcoords="offset points", frameon=False,
+                                 xybox=(0, -13), boxcoords="offset points", frameon=False,
                                  pad=0, annotation_clip=False, zorder=5))
 
 
@@ -169,13 +169,13 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
 
         add_logo(lower, row["company"], x)
         name = BAR_NAME[row["key"]]
-        lower.annotate(name, (x, 0), xycoords=("data", "axes fraction"), xytext=(0, -21),
+        lower.annotate(name, (x, 0), xycoords=("data", "axes fraction"), xytext=(0, -25),
                        textcoords="offset points", ha="center", va="top", fontsize=8.0,
                        color=TEXT_COLOR.get(row["key"], color), fontweight="bold",
                        linespacing=0.9, annotation_clip=False)
         n_lines = name.count("\n") + 1
         lower.annotate(f"({row['size']})", (x, 0), xycoords=("data", "axes fraction"),
-                       xytext=(0, -21 - n_lines * 8.0 * 0.9 - 1), textcoords="offset points",
+                       xytext=(0, -25 - n_lines * 8.0 * 0.9 - 1), textcoords="offset points",
                        ha="center", va="top", fontsize=7.3, color=INK, annotation_clip=False)
 
     for ax in (upper, lower):
@@ -207,7 +207,7 @@ def main() -> None:
     })
     fig = plt.figure(figsize=(9.2, 5.1), dpi=180, facecolor="white")
     for panel, (left, y) in zip(panels, ((0.05, 0.71), (0.55, 0.71),
-                                        (0.05, 0.245), (0.55, 0.245)), strict=True):
+                                        (0.05, 0.22), (0.55, 0.22)), strict=True):
         draw_panel(fig, panel, left, y)
     output = HERE / "img" / "headline.png"
     fig.savefig(output, dpi=180, facecolor="white", metadata={"Software": "Matplotlib"})
