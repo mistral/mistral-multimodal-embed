@@ -161,7 +161,9 @@ def embed_asset_cached(path: Path) -> torch.Tensor:
     """Embed one asset, reusing /tmp/contrastral/<sha1>.pt when the bytes match."""
     cache_file = EMB_CACHE_DIR / f"{hashlib.sha1(path.read_bytes()).hexdigest()}.pt"
     if cache_file.exists():
+        logger.info("embedding loaded from disk: %s", path.name)
         return torch.load(cache_file, weights_only=True)
+    logger.info("embedding computed: %s", path.name)
     emb = embed_videos([path])[0] if path.suffix == ".mp4" else embed_images([path])[0]
     EMB_CACHE_DIR.mkdir(exist_ok=True)
     torch.save(emb, cache_file)
@@ -274,10 +276,12 @@ def build_ui() -> gr.Blocks:
                 "just cosine similarity in the shared text/image space."
             )
             with gr.Row():
-                image_in = gr.Image(type="filepath", label="Image")
-                label_out = gr.Label(num_top_classes=len(CITIES), label="City")
+                with gr.Column():
+                    image_in = gr.Image(type="filepath", label="Image")
+                with gr.Column():
+                    cls_btn = gr.Button("Classify", variant="primary")
+                    label_out = gr.Label(num_top_classes=len(CITIES), label="City")
             gr.Examples(EXAMPLE_IMAGES, inputs=image_in, label="Examples")
-            cls_btn = gr.Button("Classify", variant="primary")
             cls_btn.click(classify, inputs=image_in, outputs=label_out)
     return demo
 
