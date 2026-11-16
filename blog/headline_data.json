@@ -6,7 +6,7 @@
     {
       "title": "Image retrieval",
       "metric": "R@1",
-      "upper_min": 50,
+      "upper_min": 60,
       "upper_max": 85,
       "n_benchmarks": 12,
       "models": [

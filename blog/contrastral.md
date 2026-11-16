@@ -55,7 +55,7 @@ Contrastral has 1.24B parameters: a 409M vision transformer, a 50M spatio-tempor
 models, only Qwen3-VL-Embedding (8B in retrieval, 2B and 8B in video classification) and PE-Core-G (image classification) score higher.
 
 <!-- TODO caption too long -->
-![Best model from each of five companies in each task group, selected separately for each panel among models up to 4B parameters. Scores average each group’s benchmarks at the best tested resolution and transform; instruction-based models are selected using task-tuned scores. For instruction-based models, solid bars show neutral scores and white, hatched extensions with dashed borders show task-tuned gains (labels: neutral/tuned). Retrieval uses R@1; classification uses top-1. Higher is better.](img/headline.png)
+![Best model from each of five companies in each task group, selected separately for each panel among models up to 4B parameters. Scores average each group’s benchmarks at the best tested resolution and transform; instruction-based models are selected using task-tuned scores. For instruction-based models, solid bars show neutral scores and white, hatched extensions with solid borders show task-tuned gains (labels: neutral/tuned). Retrieval uses R@1; classification uses top-1. Higher is better.](img/headline.png)
 
 <!-- TODO avoid "model-size", explain what we do in the figure below, different from figure above -->
 <!-- TODO cut the xaxis at 85% -->

@@ -24,6 +24,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 INK = "#1d1d1b"
 MUTED = "#52514e"
+UPPER_HEIGHT = 0.1875  # upper-axis height as a fraction of the figure height
 LOGOS = {
     "Mistral AI": "mistral.png",
     "Meta": "meta.png",
@@ -34,12 +35,12 @@ LOGOS = {
 BAR_NAME = {
     "ours": "Contrastral",
     "metaclip2_g": "MetaCLIP\n2-bigG",
-    "eg2": "Embedding-\nGemma 2",
-    "radio_h": "C-RADIO-\nv4-H",
-    "qwen": "Qwen3-VL-\nEmb-2B",
+    "eg2": "Embedding\nGemma 2",
+    "radio_h": "C-RADIO\nv4-H",
+    "qwen": "Qwen3-VL\nEmb-2B",
     "pe_g": "PE-Core-G",
     "siglip2_g": "SigLIP2-g",
-    "videoprism": "VideoPrism-\nLvT-L",
+    "videoprism": "VideoPrism\nLvT-L",
 }
 TEXT_COLOR = {"eg2": "#B5469A", "radio_h": "#4f7c00"}
 
@@ -111,15 +112,13 @@ def validate(panels: list[dict]) -> None:
                 raise ValueError(f"Missing label or size: {panel['title']} {row['key']}")
 
 
-def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -> None:
+def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float, lower_height: float) -> None:
     lo, hi = panel["upper_min"], panel["upper_max"]
-    # Three quarters of the plotting height displays the score range;
-    # the lower quarter starts at zero.
-    upper_height, lower_height = 0.1875, 0.0625
+    upper_height = UPPER_HEIGHT
     upper = fig.add_axes((left, upper_bottom, 0.43, upper_height))
-    lower = fig.add_axes((left, upper_bottom - lower_height - 0.020, 0.43, lower_height), sharex=upper)
+    lower = fig.add_axes((left, upper_bottom - lower_height - 0.010, 0.43, lower_height), sharex=upper)
     upper.set_ylim(lo, hi)
-    lower.set_ylim(0, 20)
+    lower.set_ylim(0, 10)
     upper.set_xlim(-0.55, 4.55)
     upper.set_title(f"{panel['title'].title()}, {panel['metric']} (%)", pad=13, fontsize=14.0)
 
@@ -130,19 +129,20 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
         color = row["color"]
         score, neutral = row["score"], row.get("neutral")
         solid_top = neutral if neutral is not None else score
-        lower.bar(x, 20, width=width, color=color, edgecolor="none", zorder=2)
+        lower.bar(x, 10, width=width, color=color, edgecolor="none", zorder=2)
         upper.bar(x, solid_top - lo, bottom=lo, width=width, color=color, edgecolor="none", zorder=2)
         if neutral is not None:
-            # Reverse the paper chart's fill order: solid neutral, dashed tuned increment.
-            # Clip the dashed stroke to the solid bar's raster bounds so its
+            # Reverse the paper chart's fill order: solid neutral bar, then the
+            # tuned increment as a fine-diagonal hatched cap with a solid outline.
+            # Clip the outline to the solid bar's raster bounds so its
             # visible side edges follow the full-width fill exactly.
             cap = (x - width / 2, neutral)
             cap_fill = Rectangle(
-                cap, width, score - neutral, facecolor="white", edgecolor=color, hatch="///", linewidth=0, zorder=3
+                cap, width, score - neutral, facecolor="white", edgecolor=color, hatch="//////", linewidth=0, zorder=3
             )
             upper.add_patch(cap_fill)
             cap_border = Rectangle(
-                cap, width, score - neutral, fill=False, edgecolor=color, linestyle="--", linewidth=1.2, zorder=4
+                cap, width, score - neutral, fill=False, edgecolor=color, linewidth=0.8, zorder=4
             )
             upper.add_patch(cap_border)
             left_px, right_px = upper.transData.transform(((cap[0], neutral), (cap[0] + width, neutral)))[:, 0]
@@ -176,7 +176,7 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
         dent_fraction = 0.035
         for ax, edge_y, depth, direction in (
             (upper, lo, dent_fraction * (hi - lo), 1),
-            (lower, 20, dent_fraction * 20 * upper_height / lower_height, -1),
+            (lower, 10, dent_fraction * 10 * upper_height / lower_height, -1),
         ):
             outside = edge_y - direction * depth
             for center in centers:
@@ -207,7 +207,7 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
         )
         n_lines = name.count("\n") + 1
         lower.annotate(
-            f"({row['size']})",
+            f"{row['size']}",
             (x, 0),
             xycoords=("data", "axes fraction"),
             xytext=(0, -25 - n_lines * 8.0 * 0.9 - 1),
@@ -223,17 +223,49 @@ def draw_panel(fig: plt.Figure, panel: dict, left: float, upper_bottom: float) -
         ax.set_xticks([])
         ax.grid(False)
         ax.tick_params(axis="y", labelsize=9.4, colors=MUTED, length=2.5, pad=3)
-        for side in ("top", "right", "bottom"):
+        for side in ("top", "right"):
             ax.spines[side].set_visible(False)
         ax.spines["left"].set_color(MUTED)
         ax.spines["left"].set_linewidth(0.6)
-    upper.set_yticks(range(lo, hi + 1, 10))
-    lower.set_yticks((0, 10, 20))
+    # The x axis is a plain line at the bottom of the lower axes, no ticks;
+    # the upper axes keeps no bottom spine so the break reads as a gap.
+    lower.spines["bottom"].set_color(MUTED)
+    lower.spines["bottom"].set_linewidth(0.6)
+    upper.spines["bottom"].set_visible(False)
+    # No tick at the break edges: the slashes and the dodged edge labels
+    # drawn below mark them, so nothing horizontal cuts the gap.
+    upper.set_yticks(range(lo + 10, hi + 1, 10))
+    lower.set_yticks((0,))
 
-    # Small axis slashes mark the omitted score interval without cutting the bars.
-    d = 0.012
-    for ax, ys in ((upper, (-d, d)), (lower, (1 - d, 1 + d))):
-        ax.plot((-d, d), ys, transform=ax.transAxes, color=MUTED, linewidth=0.7, clip_on=False)
+    # Twin slashes mark the omitted score interval without cutting the bars.
+    # Drawn in figure coordinates so both marks share the same pixel slope
+    # whatever the axis height: the break reads as two identical slants.
+    # The two edge values are drawn as plain text nudged away from the gap,
+    # clearing the slashes and each other; per-tick hiding is useless here
+    # because ticks only get real locations at draw time.
+    fig_w, fig_h = fig.get_size_inches() * fig.dpi
+    half_w, half_h = 7.0, 3.5  # slash half-extents in pixels
+    dodge = 8.0  # vertical nudge of the edge labels, in pixels
+    for ax, edge, edge_loc, sign in ((upper, 0.0, lo, 1.0), (lower, 1.0, 10, -1.0)):
+        cx, cy = fig.transFigure.inverted().transform(ax.transAxes.transform((0.0, edge)))
+        ax.plot(
+            (cx - half_w / fig_w, cx + half_w / fig_w),
+            (cy - half_h / fig_h, cy + half_h / fig_h),
+            transform=fig.transFigure,
+            color=MUTED,
+            linewidth=0.7,
+            clip_on=False,
+        )
+        ax.text(
+            cx - 9.0 / fig_w,
+            cy + sign * dodge / fig_h,
+            f"{edge_loc:g}",
+            transform=fig.transFigure,
+            ha="right",
+            va="center",
+            fontsize=9.4,
+            color=MUTED,
+        )
 
 
 def main() -> None:
@@ -245,12 +277,20 @@ def main() -> None:
             "font.serif": ["Times New Roman", "Times", "STIXGeneral", "DejaVu Serif"],
             "font.size": 8.5,
             "text.color": INK,
+            "hatch.linewidth": 0.5,
         }
     )
     fig = plt.figure(figsize=(9.2, 5.1), dpi=180, facecolor="white")
-    # Keep the panel tops and the lower baselines fixed as the break moves up.
-    for panel, (left, y) in zip(panels, ((0.05, 0.7225), (0.55, 0.7225), (0.05, 0.2325), (0.55, 0.2325)), strict=True):
-        draw_panel(fig, panel, left, y)
+    # One stub height per row: the smaller scale-true height of the pair, so
+    # both panels' x axes land at the same height and no stub spacing exceeds
+    # the upper-axis spacing beside it.
+    row_stub = [
+        min(UPPER_HEIGHT * 10 / (p["upper_max"] - p["upper_min"]) for p in panels[i : i + 2]) for i in (0, 2)
+    ]
+    for i, (panel, (left, y)) in enumerate(
+        zip(panels, ((0.05, 0.7225), (0.55, 0.7225), (0.05, 0.2325), (0.55, 0.2325)), strict=True)
+    ):
+        draw_panel(fig, panel, left, y, row_stub[i // 2])
     output = HERE / "img" / "headline.png"
     fig.savefig(output, dpi=180, facecolor="white", metadata={"Software": "Matplotlib"})
     plt.close(fig)
