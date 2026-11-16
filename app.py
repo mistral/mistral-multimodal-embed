@@ -263,9 +263,9 @@ def build_ui() -> gr.Blocks:
         with gr.Tab("Text -> image / video retrieval"):
             gr.Markdown(
                 "**Text -> image/video retrieval**: the query is embedded and the "
-                f"gallery ({len(IMAGE_FILES)} images and {len(VIDEO_FILES)} videos)"
-                "is sorted by cosine similarity to it. "
-                "If a concept is missing from the gallery, the order will be meaningless. "
+                "gallery is sorted by cosine similarity. "
+                f"The gallery contains {len(IMAGE_FILES)} images and {len(VIDEO_FILES)} videos, "
+                "if a concept is genuinely missing, the retrieval order will be meaningless. "
                 "First search can be slow: we load the model and embed all images and videos. "
             )
             query = gr.Textbox(label="Search", placeholder="Describe what you are looking for...")
