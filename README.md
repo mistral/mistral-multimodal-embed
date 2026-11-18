@@ -1,8 +1,7 @@
 # Contrastral: Image, Video, and Multilingual Text Embedder
 
 📄 [Paper](https://arxiv.org/abs/TODO) | 📝 [Blog post](https://mistral.ai/news/TODO) |
-🤗 [Hugging Face](https://huggingface.co/mistralai/Contrastral) |
-💻 [GitHub](https://github.com/mistralai/contrastral)
+🤗 [Hugging Face](https://huggingface.co/mistralai/Contrastral)
 
 <p align="center">
   <img src="assets/pull_figure.png" alt="Contrastral pull figure" width="800">
@@ -23,9 +22,8 @@ the query, zero-shot image and video classification, and dataset curation such a
   per-frame vision transformer, so large image and video collections can be indexed on a single NVIDIA H100.
 
 The weights, tokenizer, image processor and inference code are on
-[Hugging Face](https://huggingface.co/mistralai/Contrastral) as a self-contained package. The
-[GitHub repository](https://github.com/mistralai/contrastral) adds a Gradio demo, an example notebook and the
-example media used below.
+[Hugging Face](https://huggingface.co/mistralai/Contrastral) as a self-contained package. This repository adds
+a Gradio demo, an example notebook and the example media used below.
 
 ## Results
 
@@ -84,7 +82,7 @@ pip install torch torchvision "transformers>=4.57" pillow opencv-python
 The package has been tested with transformers 4.57, 5.8, 5.18 and 5.23, on CPU (float32) and on NVIDIA GPU
 (bfloat16). A GPU is recommended for videos.
 
-To run the demos of the [GitHub repository](https://github.com/mistralai/contrastral), use
+To run the demos of this repository, use
 [uv](https://docs.astral.sh/uv/) (Python 3.13 or newer) from the repository root:
 
 ```bash
@@ -98,7 +96,7 @@ For other accelerators, follow the [uv PyTorch guide](https://docs.astral.sh/uv/
 ## Quick start
 
 The model code ships with the weights and loads with `trust_remote_code=True`. The example files are in
-`assets/`, in both the GitHub and the Hugging Face repository; run the snippets from the repository root, or
+`assets/` of this repository (and of the Hugging Face repository); run the snippets from the repository root, or
 replace them with your own files. The snippets below run in order as one script.
 
 ```python
@@ -231,7 +229,7 @@ produces, take a different code path that this does not compile.
 
 ## Demos
 
-The [GitHub repository](https://github.com/mistralai/contrastral) includes:
+This repository includes:
 
 - **Gradio app** (`app.py`): run `uv run python app.py` and open http://localhost:7860. One tab searches the
   example images and videos with text; the other classifies example photos by city, zero-shot.
