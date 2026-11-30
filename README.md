@@ -1,6 +1,6 @@
 # Mistral Multimodal Embed - Clipstral
 
-📄 [Paper](https://arxiv.org/abs/TODO) |
+📄 [Paper](https://www.alphaxiv.org/abs/2611.clipstral-mistral-multimodal-embed-1b) |
 📝 [Blog post](https://mistral.ai/news/mistral-multimodal-embed) |
 🤗 [Hugging Face](https://huggingface.co/mistralai/mistral-multimodal-embed-1B)
 
@@ -230,7 +230,7 @@ The exact settings are in `config.json`.
   title  = {Clipstral: Image, Video, and Multilingual Text Embedder},
   author = {Mistral AI},
   year   = {2026},
-  note   = {TODO: arXiv identifier}
+  url    = {https://www.alphaxiv.org/abs/2611.clipstral-mistral-multimodal-embed-1b}
 }
 ```
 
